@@ -1,3 +1,5 @@
+![Uploading SWIFIG_Logo.png…]()
+
 # SWIFIG
 
 **Your music. Your rules. Your colors.**
