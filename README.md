@@ -79,17 +79,6 @@ If you're not sure which one to pick, use the full version.
 
 ---
 
-## Coming up (maybe)
-
-Things on the list, in no particular order:
-- More fonts and a proper font picker
-- Playlists
-- Better handling of very large libraries
-- Lyrics
-- Anything else that sounds fun to build
-
----
-
 ## About
 
 SWIFIG is a beginner project made by **SWIPR (SWIPER4IK)**.
