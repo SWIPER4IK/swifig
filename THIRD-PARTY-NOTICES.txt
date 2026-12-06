@@ -1,0 +1,6 @@
+﻿Сторонние компоненты SWIFIG
+
+NAudio: воспроизведение и чтение аудио (лицензия MIT)
+TagLibSharp: теги и обложки файлов (см. лицензию пакета на NuGet)
+Microsoft WebView2 SDK: интерфейс (лицензия Microsoft)
+Шрифты Days One, Russo One, Fira Sans: SIL Open Font License 1.1 (https://openfontlicense.org)

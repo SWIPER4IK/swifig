@@ -37,7 +37,7 @@ public sealed class MainForm : Form
     FormWindowState _prevState = FormWindowState.Normal;
     Rectangle _prevBounds;
 
-        static string NormLang(string s) => s == "es" ? "es" : s == "en" ? "en" : s == "fr" ? "fr" : "ru";
+        static string NormLang(string s) => s == "es" ? "es" : s == "en" ? "en" : s == "fr" ? "fr" : s == "de" ? "de" : "ru";
 
     static readonly Dictionary<string, Dictionary<string, string>> Dialogs = new()
     {
@@ -47,7 +47,12 @@ public sealed class MainForm : Form
             ["Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|All files|*.*"] = "Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|Todos los archivos|*.*",
             ["Images|*.jpg;*.jpeg;*.png;*.bmp"] = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp",
         },
-        ["fr"] = new()
+        ["de"] = new()
+        {
+            ["Choose a music folder"] = "Musikordner auswählen",
+            ["Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|All files|*.*"] = "Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|Alle Dateien|*.*",
+            ["Images|*.jpg;*.jpeg;*.png;*.bmp"] = "Bilder|*.jpg;*.jpeg;*.png;*.bmp",
+        },        ["fr"] = new()
         {
             ["Choose a music folder"] = "Choisissez un dossier de musique",
             ["Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|All files|*.*"] = "Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|Tous les fichiers|*.*",
@@ -393,6 +398,7 @@ public sealed class MainForm : Form
                 break;
             case "peaks": GetPeaks(Str(root, "path")); break;
             case "toggleFullscreen": ToggleFullscreen(); break;
+            case "exitApp": BeginInvoke(new Action(Close)); break;
             case "openUrl": OpenUrl(Str(root, "url")); break;
         }
     }
@@ -473,7 +479,7 @@ public sealed class MainForm : Form
     // ---------- Полноэкранный режим ----------
     void OpenUrl(string url)
     {
-        if (!url.StartsWith("https://swipr.framer.media", StringComparison.OrdinalIgnoreCase)) return;
+        if (!url.StartsWith("https://swipr.framer.media", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https://github.com/SWIPER4IK/swifig", StringComparison.OrdinalIgnoreCase)) return;
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
     }
     void ToggleFullscreen()
@@ -556,6 +562,9 @@ internal static class Waveform
         return peaks;
     }
 }
+
+
+
 
 
 
