@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>SWIFIG mini</title>
+<style>
+@font-face{font-family:'Days One';src:url('fonts/DaysOne-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Russo One';src:url('fonts/RussoOne-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Fira Sans';src:url('fonts/FiraSans-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Play';src:url('fonts/Play-Regular.ttf') format('truetype');font-display:swap}
+:root{--accent:#b9a8ff;--text:#f2f2f4;--soft:#c4c4cc;--muted:#8a8a93;--c1:#2a2140;--c2:#0b0b0e;--font:"Segoe UI",system-ui,sans-serif}
+html[data-theme=light]{--text:#111116;--soft:#40404b;--muted:#7a7a86;--c2:#f3f3f7}
+html[data-theme=black]{--c2:#000}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent;overflow:hidden;user-select:none;font:13px/1.35 var(--font);color:var(--text)}
+body{background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 85%);border-radius:8px;overflow:hidden}
+button{background:none;border:0;color:inherit;cursor:pointer;font:inherit}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{height:100%;width:100%;display:flex;flex-direction:column;gap:8px;padding:10px 10px 12px}
+.card{position:relative;flex:1 1 0;min-height:0;width:100%;border-radius:12px;overflow:hidden;background-color:var(--c1);background-size:cover;background-position:center;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.topbtns{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:4px}
+.ib{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.45)}
+.ib:hover{background:rgba(0,0,0,.7)}
+.ib svg{width:15px;height:15px}
+.overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:12px 12px 14px;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.4) 42%,rgba(0,0,0,0) 72%);opacity:0;pointer-events:none;transition:opacity .25s ease;color:#fff}
+body:hover .overlay{opacity:1;pointer-events:auto}
+.seek{display:flex;align-items:center;gap:8px}
+.time{font-size:10px;min-width:30px;text-align:center;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p,0%),rgba(255,255,255,.28) var(--p,0%));cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{background:transparent;height:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3px;border-radius:50%;background:#fff}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:8px}
+.cb{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.85)}
+.cb:hover{background:rgba(255,255,255,.14);color:#fff}
+.cb svg{width:17px;height:17px}
+.cb.big{width:42px;height:42px;background:#fff;color:#000}
+.cb.big:hover{background:#eee;color:#000}
+.cb.big svg{width:19px;height:19px}
+.cb.on{color:var(--accent)}
+.meta{flex:none;text-align:center;min-width:0;padding:0 2px}
+.title{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.artist{color:var(--soft);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card" id="cover">
+    <div class="topbtns">
+      <button class="ib" id="btnExpand" type="button"></button>
+      <button class="ib" id="btnHide" type="button"></button>
+    </div>
+    <div class="overlay">
+      <div class="seek">
+        <span class="time" id="cur">0:00</span>
+        <input type="range" id="seek" min="0" max="1" step="0.001" value="0">
+        <span class="time" id="dur">0:00</span>
+      </div>
+      <div class="ctrl">
+        <button class="cb" id="rew" type="button"></button>
+        <button class="cb" id="prev" type="button"></button>
+        <button class="cb big" id="play" type="button"></button>
+        <button class="cb" id="next" type="button"></button>
+        <button class="cb" id="rep" type="button"></button>
+      </div>
+    </div>
+  </div>
+  <div class="meta"><div class="title" id="title">SWIFIG</div><div class="artist" id="artist"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const post=m=>chrome.webview.postMessage(JSON.stringify(m));
+const ICON={
+  play:'<path d="M8 5v14l11-7z"/>',
+  pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
+  prev:'<polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/>',
+  next:'<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>',
+  rew:'<polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',
+  rep:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  expand:'<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+  close:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+};
+const svg=(k,fill)=>`<svg viewBox="0 0 24 24"${fill?' style="fill:currentColor;stroke:none"':''}>${ICON[k]}</svg>`;
+
+let ov={};
+try{ ov=JSON.parse(localStorage.getItem('swifig.v1')||'{}'); }catch(e){}
+document.documentElement.setAttribute('data-theme',ov.theme||'dark');
+document.documentElement.style.setProperty('--accent',ov.accent||'#b9a8ff');
+const FONTS={system:'"Segoe UI",system-ui,sans-serif',daysone:'"Days One","Segoe UI",sans-serif',russo:'"Russo One","Segoe UI",sans-serif',fira:'"Fira Sans","Segoe UI",sans-serif',play:'"Play","Segoe UI",sans-serif'};
+document.documentElement.style.setProperty('--font',FONTS[ov.font]||FONTS.system);
+const lang=(!ov.lang||ov.lang==='sys')?String(navigator.language||'en').slice(0,2):ov.lang;
+const TT=lang==='ru'
+  ?{expand:'Открыть SWIFIG',hide:'Скрыть мини-плеер',back:'Назад на 10 секунд',prev:'Предыдущий',play:'Играть или пауза',next:'Следующий',rep:'Повтор альбома'}
+  :{expand:'Open SWIFIG',hide:'Hide the mini player',back:'Back 10 seconds',prev:'Previous',play:'Play or pause',next:'Next',rep:'Repeat album'};
+
+function fmt(s){ if(!isFinite(s)||s<0) return '0:00'; return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+let dragging=false;
+
+function paint(m){
+  $('title').textContent=m.title||'SWIFIG';
+  $('artist').textContent=m.artist||'';
+  $('cover').style.backgroundImage=m.cover?`url('${m.cover}')`:'none';
+  if(m.color) document.documentElement.style.setProperty('--c1',m.color);
+  $('play').innerHTML=svg(m.paused?'play':'pause',true);
+  $('rep').classList.toggle('on',!!m.rep);
+  $('cur').textContent=fmt(m.cur);
+  $('dur').textContent=fmt(m.dur);
+  if(!dragging){
+    const f=m.dur?Math.min(1,m.cur/m.dur):0;
+    $('seek').value=f;
+    $('seek').style.setProperty('--p',(f*100)+'%');
+  }
+}
+
+chrome.webview.addEventListener('message',e=>{
+  const m=e.data;
+  if(m&&m.type==='miniState') paint(m);
+});
+
+$('btnExpand').innerHTML=svg('expand');
+$('btnHide').innerHTML=svg('close');
+$('rew').innerHTML=svg('rew');
+$('prev').innerHTML=svg('prev');
+$('play').innerHTML=svg('play',true);
+$('next').innerHTML=svg('next');
+$('rep').innerHTML=svg('rep');
+$('btnExpand').title=TT.expand;
+$('btnHide').title=TT.hide;
+$('rew').title=TT.back;
+$('prev').title=TT.prev;
+$('play').title=TT.play;
+$('next').title=TT.next;
+$('rep').title=TT.rep;
+
+const cmd=c=>post({type:'miniCmd',cmd:c});
+$('btnExpand').onclick=()=>cmd('expand');
+$('btnHide').onclick=()=>cmd('hide');
+$('rew').onclick=()=>cmd('back10');
+$('prev').onclick=()=>cmd('prev');
+$('play').onclick=()=>cmd('toggle');
+$('next').onclick=()=>cmd('next');
+$('rep').onclick=()=>cmd('rep');
+
+$('seek').addEventListener('pointerdown',()=>{dragging=true;});
+$('seek').addEventListener('input',e=>{ e.target.style.setProperty('--p',(e.target.value*100)+'%'); });
+$('seek').addEventListener('change',e=>{
+  dragging=false;
+  post({type:'miniCmd',cmd:'seek',v:+e.target.value});
+});
+addEventListener('pointerup',()=>{ if(dragging) dragging=false; });
+
+// Края окна: размер меняем и показываем курсор изменения размера
+const EDGE=7;
+function edgeDir(e){
+  const w=innerWidth,h=innerHeight;
+  const l=e.clientX<EDGE, r=e.clientX>=w-EDGE, t=e.clientY<EDGE, b=e.clientY>=h-EDGE;
+  if(t&&l) return 13;
+  if(t&&r) return 14;
+  if(b&&l) return 16;
+  if(b&&r) return 17;
+  if(l) return 10;
+  if(r) return 11;
+  if(t) return 12;
+  if(b) return 15;
+  return 0;
+}
+const CUR={10:'ew-resize',11:'ew-resize',12:'ns-resize',15:'ns-resize',13:'nwse-resize',17:'nwse-resize',14:'nesw-resize',16:'nesw-resize'};
+document.addEventListener('pointermove',e=>{
+  document.body.style.cursor=CUR[edgeDir(e)]||'';
+},true);
+
+// Нажатие: край — изменение размера, пустое место — перетаскивание окна, кнопки и полоска не трогаем
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0) return;
+  const d=edgeDir(e);
+  if(d){ post({type:'resize',dir:d}); return; }
+  if(e.target.closest('button,input')) return;
+  post({type:'drag'});
+});
+
+post({type:'ready'});
+</script>
+</body>
+</html>

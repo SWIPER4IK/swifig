@@ -386,7 +386,7 @@ const FAMILY={mojangles:'Mojangles',daysone:'Days One'};
 const KEY='swifig.v1';
 const DEF={albums:{},tracks:{},accent:'#b9a8ff',layout:'grid',sort:'artist',lang:'ru',bar:'bars',marker:'line',brand:'both',font:'system',theme:'dark',cols:5};
 const ov=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'));
-const saveOv=()=>localStorage.setItem(KEY,JSON.stringify(ov));
+let saveOv=()=>localStorage.setItem(KEY,JSON.stringify(ov));
 let LANG=ov.lang==='en'?'en':'ru';
 const T=k=>(DICT[LANG][k]??DICT.ru[k]??k);
 function cnt(n,k){
@@ -1039,8 +1039,8 @@ paintSide();
 </style>
 <script>
 ICON.info='<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/>';
-Object.assign(DICT.ru,{about:'О проекте',aboutText:'SWIFIG — начинающий бесплатный проект локального аудиоплеера, который стремится дать множество возможностей.',aboutBy:'Проект сделан SWIPR (SWIPER4IK).',aboutVer:'Актуальная версия - 0.0.0.4',aboutSiteLabel:'Основной сайт',aboutSite:'swipr.framer.media'});
-Object.assign(DICT.en,{about:'About',aboutText:'SWIFIG is a beginner, free local audio player project that aims to offer many features.',aboutBy:'The project was made by SWIPR (SWIPER4IK).',aboutVer:'Current version - 0.0.0.4',aboutSiteLabel:'Main site',aboutSite:'swipr.framer.media'});
+Object.assign(DICT.ru,{about:'О проекте',aboutText:'SWIFIG — начинающий бесплатный проект локального аудиоплеера, который стремится дать множество возможностей.',aboutBy:'Проект сделан SWIPR (SWIPER4IK).',aboutVer:'Актуальная версия - 0.0.0.5',aboutSiteLabel:'Основной сайт',aboutSite:'swipr.framer.media'});
+Object.assign(DICT.en,{about:'About',aboutText:'SWIFIG is a beginner, free local audio player project that aims to offer many features.',aboutBy:'The project was made by SWIPR (SWIPER4IK).',aboutVer:'Current version - 0.0.0.5',aboutSiteLabel:'Main site',aboutSite:'swipr.framer.media'});
 
 if(ov.font==='mojangles'){ov.font='system';saveOv();setFont('system');}
 
@@ -1252,7 +1252,7 @@ play:'Reproducir',nothing:'No hay nada reproduciéndose',chooseAlbum:'Elige un �
 language:'Idioma',theme:'Tema',themeDark:'Oscuro',themeLight:'Claro',themeBlack:'Negro',accent:'Color de acento',progStyle:'Estilo de la barra de progreso',styleBars:'Barras',styleWave:'Onda',styleLine:'Línea recta',marker:'Marcador de reproducción',mLine:'Línea',mDot:'Punto',mSquare:'Cuadrado',mTri:'Triángulo',mDiamond:'Rombo',mNone:'Transparente',
 brandTitle:'Logotipo y nombre',brandBoth:'Ambos',brandLogo:'Solo logotipo',brandName:'Solo nombre',brandNone:'Ocultar todo',font:'Fuente',fontSystem:'Del sistema',fontMissing:'Archivo de fuente no encontrado en la aplicación. Colócalo en web\\fonts y vuelve a compilar el exe.',
 libFolders:'Carpetas de la biblioteca',noFolders:'Todavía no hay carpetas',remove:'Quitar',clearLib:'Vaciar biblioteca',clearConfirm:'¿Vaciar la biblioteca? Los archivos del disco no se borrarán.',
-about:'Acerca de',aboutText:'SWIFIG es un proyecto principiante, gratuito y local de reproductor de música que pretende ofrecer muchas funciones.',aboutBy:'Proyecto creado por SWIPR (SWIPER4IK).',aboutVer:'Versión actual - 0.0.0.4',aboutSiteLabel:'Sitio principal',aboutSite:'swipr.framer.media',
+about:'Acerca de',aboutText:'SWIFIG es un proyecto principiante, gratuito y local de reproductor de música que pretende ofrecer muchas funciones.',aboutBy:'Proyecto creado por SWIPR (SWIPER4IK).',aboutVer:'Versión actual - 0.0.0.5',aboutSiteLabel:'Sitio principal',aboutSite:'swipr.framer.media',
 sideShow:'Mostrar información',sideHide:'Ocultar información',volTitle:'Volumen',volAlways:'Siempre',volHover:'Al pasar el cursor',volDirTitle:'Barra de volumen',volH:'Horizontal',volV:'Vertical',
 appearance:'Apariencia',sideTitle:'Barra lateral',sideLeft:'Izquierda',sideRight:'Derecha',manageTitle:'Pestaña «Gestionar» en la página del álbum',manageOn:'Mostrar',manageOff:'Oculta',
 corners:'Esquinas',cornersRound:'Redondeadas',cornersSquare:'Cuadradas',
@@ -1842,6 +1842,7 @@ paintNowTime();
     plPaintBtn();
   };
 
+  window.__plPlace=plPlace;
   plPlace(ov.plLayout||PL_DEFAULT);
   plPaintBtn();
 })();
@@ -3027,9 +3028,9 @@ renderSettings();
 @font-face{font-family:'Fira Sans';src:url('fonts/FiraSans-Regular.ttf') format('truetype');font-display:swap}
 </style>
 <script>
-Object.assign(DICT.ru,{aboutVer:'Актуальная версия - 0.0.0.4'});
-Object.assign(DICT.en,{aboutVer:'Current version - 0.0.0.4'});
-Object.assign(DICT.es,{aboutVer:'Versión actual - 0.0.0.4'});
+Object.assign(DICT.ru,{aboutVer:'Актуальная версия - 0.0.0.5'});
+Object.assign(DICT.en,{aboutVer:'Current version - 0.0.0.5'});
+Object.assign(DICT.es,{aboutVer:'Versión actual - 0.0.0.5'});
 
 DICT.fr=Object.assign({},DICT.en,{
 library:'Bibliothèque',settings:'Paramètres',addFolder:'Ajouter un dossier',addFiles:'Ajouter des fichiers',listen:'Écouter',manage:'Gérer',back:'Retour',hideMenu:'Masquer le menu',search:'Rechercher',sortArtist:'Artiste',sortTitle:'Titre',gridView:'Grille',listView:'Liste',colsTitle:'Albums par ligne',
@@ -3038,7 +3039,7 @@ play:'Lecture',nothing:'Rien en cours de lecture',chooseAlbum:'Choisissez un alb
 language:'Langue',theme:'Thème',themeDark:'Sombre',themeLight:'Clair',themeBlack:'Noir',accent:'Couleur d’accent',progStyle:'Style de la barre de progression',styleBars:'Barres',styleWave:'Onde',styleLine:'Ligne droite',marker:'Repère de lecture',mLine:'Ligne',mDot:'Point',mSquare:'Carré',mTri:'Triangle',mDiamond:'Losange',mNone:'Transparent',
 brandTitle:'Logo et nom',brandBoth:'Les deux',brandLogo:'Logo seul',brandName:'Nom seul',brandNone:'Tout masquer',font:'Police',fontSystem:'Système',fontMissing:'Fichier de police introuvable. Placez-le dans le dossier fonts à côté de index.html et redémarrez l’application.',
 libFolders:'Dossiers de la bibliothèque',noFolders:'Aucun dossier pour l’instant',remove:'Retirer',clearLib:'Vider la bibliothèque',clearConfirm:'Vider la bibliothèque ? Les fichiers du disque ne seront pas supprimés.',
-about:'À propos',aboutText:'SWIFIG est un lecteur audio local gratuit, un projet débutant qui vise à offrir de nombreuses fonctions.',aboutBy:'Projet réalisé par SWIPR (SWIPER4IK).',aboutVer:'Version actuelle - 0.0.0.4',aboutSiteLabel:'Site principal',aboutSite:'swipr.framer.media',
+about:'À propos',aboutText:'SWIFIG est un lecteur audio local gratuit, un projet débutant qui vise à offrir de nombreuses fonctions.',aboutBy:'Projet réalisé par SWIPR (SWIPER4IK).',aboutVer:'Version actuelle - 0.0.0.5',aboutSiteLabel:'Site principal',aboutSite:'swipr.framer.media',
 sideShow:'Afficher les infos',sideHide:'Masquer les infos',volTitle:'Volume',volAlways:'Toujours',volHover:'Au survol',volDirTitle:'Barre de volume',volH:'Horizontale',volV:'Verticale',
 appearance:'Apparence',sideTitle:'Barre latérale',sideLeft:'Gauche',sideRight:'Droite',manageTitle:'Onglet « Gérer » sur la page de l’album',manageOn:'Afficher',manageOff:'Masqué',corners:'Angles',cornersRound:'Arrondis',cornersSquare:'Carrés',
 npNow:'En cours de lecture',npClose:'Réduire',npShade:'Dégradé en bas',npShadeOn:'Activé',npShadeOff:'Désactivé',npBgTitle:'Fond de la page « En cours de lecture »',npBgColor:'Couleurs de l’album',npBgBlur:'Pochette floutée',
@@ -3914,7 +3915,7 @@ play:'Abspielen',nothing:'Nichts wird abgespielt',chooseAlbum:'Wähle ein Album'
 language:'Sprache',theme:'Design',themeDark:'Dunkel',themeLight:'Hell',themeBlack:'Schwarz',accent:'Akzentfarbe',progStyle:'Stil der Fortschrittsleiste',styleBars:'Balken',styleWave:'Welle',styleLine:'Gerade Linie',marker:'Wiedergabe-Markierung',mLine:'Linie',mDot:'Punkt',mSquare:'Quadrat',mTri:'Dreieck',mDiamond:'Raute',mNone:'Transparent',
 brandTitle:'Logo und Name',brandBoth:'Beides',brandLogo:'Nur Logo',brandName:'Nur Name',brandNone:'Alles ausblenden',font:'Schrift',fontSystem:'System',fontMissing:'Schriftdatei nicht gefunden. Lege sie in den Ordner fonts neben index.html und starte die App neu.',
 libFolders:'Bibliotheksordner',noFolders:'Noch keine Ordner',remove:'Entfernen',clearLib:'Bibliothek leeren',clearConfirm:'Bibliothek leeren? Dateien auf der Festplatte werden nicht gelöscht.',
-about:'Über',aboutText:'SWIFIG ist ein kostenloser, lokaler Audioplayer, ein Anfängerprojekt mit dem Ziel, viele Funktionen zu bieten.',aboutBy:'Projekt von SWIPR (SWIPER4IK).',aboutVer:'Aktuelle Version - 0.0.0.4',aboutSiteLabel:'Hauptseite',aboutSite:'swipr.framer.media',
+about:'Über',aboutText:'SWIFIG ist ein kostenloser, lokaler Audioplayer, ein Anfängerprojekt mit dem Ziel, viele Funktionen zu bieten.',aboutBy:'Projekt von SWIPR (SWIPER4IK).',aboutVer:'Aktuelle Version - 0.0.0.5',aboutSiteLabel:'Hauptseite',aboutSite:'swipr.framer.media',
 sideShow:'Infos anzeigen',sideHide:'Infos ausblenden',volTitle:'Lautstärke',volAlways:'Immer',volHover:'Beim Überfahren',volDirTitle:'Lautstärkeregler',volH:'Horizontal',volV:'Vertikal',
 appearance:'Darstellung',sideTitle:'Seitenleiste',sideLeft:'Links',sideRight:'Rechts',manageTitle:'Tab „Verwalten“ auf der Albumseite',manageOn:'Anzeigen',manageOff:'Ausgeblendet',corners:'Ecken',cornersRound:'Abgerundet',cornersSquare:'Eckig',
 npNow:'Läuft gerade',npClose:'Schließen',npShade:'Abdunkelung unten',npShadeOn:'An',npShadeOff:'Aus',npBgTitle:'Hintergrund der Seite „Läuft gerade“',npBgColor:'Albumfarben',npBgBlur:'Verwaschenes Cover',
@@ -3933,7 +3934,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
   Object.assign(DICT.fr,{kindPlaylist:'Playlist'});
   Object.assign(DICT.ru,{kindPlaylist:'Плейлист'});
 
-  DICT.de.aboutVer='Aktuelle Version - 0.0.0.4';
+  DICT.de.aboutVer='Aktuelle Version - 0.0.0.5';
   DICT.de.covGlowTitle='Leuchten beim Überfahren des 3D-Covers';
 
   // Язык в списке выбора и в селекте
@@ -4534,7 +4535,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
 <!-- PATCH-1.6.2 START -->
 <script>
 (function(){
-  const LANG_OK=['ru','en','es','fr','de'];
+  const LANG_OK=['ru','en','es','fr','de','it'];
 
   Object.assign(DICT.ru,{sysLang:'Из системы'});
   Object.assign(DICT.en,{sysLang:'System'});
@@ -4556,7 +4557,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
     {v:'ru',label:'Русский'},
     {v:'es',label:'Español'},
     {v:'de',label:'Deutsch'},
-    {v:'fr',label:'Français'}
+    {v:'fr',label:'Français'},{v:'it',label:'Italiano'}
   ];
   function rebuildLangButtons(){
     const old=document.querySelector('#viewSet [data-k="lang"]');
@@ -4677,8 +4678,1079 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
 })();
 </script>
 <!-- PATCH-1.7.1 END -->
+<!-- PATCH-1.7.2 START -->
+<style>
+#dragHint.hint-hidden{height:8px!important;overflow:hidden!important;font-size:0!important;line-height:0!important;margin-bottom:12px!important;cursor:pointer;opacity:.7;background-image:radial-gradient(circle,var(--muted) 1.4px,transparent 1.9px);background-size:12px 8px;background-repeat:repeat-x;background-position:0 50%}
+#nowPage .np-mini-btn{position:absolute;top:22px;right:34px;z-index:4;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--soft);cursor:pointer;background:transparent}
+#nowPage .np-mini-btn:hover{background:var(--hover2);color:var(--text)}
+#nowPage .np-mini-btn svg{width:18px;height:18px}
+#nowPage.np-mini{position:fixed!important;top:auto!important;left:auto!important;right:24px!important;bottom:100px!important;width:340px!important;height:auto!important;max-height:calc(100vh - 140px)!important;border-radius:18px!important;padding:0!important;overflow:hidden!important;background:var(--panel)!important;box-shadow:0 26px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;z-index:95}
+#nowPage.np-mini .np-mini-btn{top:8px;right:8px}
+#nowPage.np-mini .np-top{height:46px;padding:0 6px;flex:none;position:relative;z-index:3}
+#nowPage.np-mini .np-top > span{display:none}
+#nowPage.np-mini .np-body{flex:1 1 auto;min-height:0;width:100%;max-width:none!important;margin:0!important;padding:0 16px 16px!important;gap:8px!important;justify-content:flex-start!important;overflow:hidden!important;align-items:stretch}
+#nowPage.np-mini .np-zone{width:100%;min-height:0!important;gap:8px!important;align-items:center}
+#nowPage.np-mini [data-nb="label"]{display:none!important}
+#nowPage.np-mini [data-nb="vol"]{display:none!important}
+#nowPage.np-mini #npCover{width:150px!important;height:150px!important;border-radius:12px;margin:2px auto 0;flex:none}
+#nowPage.np-mini .np-meta{text-align:center;width:100%}
+#nowPage.np-mini .np-title{font-size:15px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#nowPage.np-mini .np-artist{font-size:12px!important;margin-top:2px}
+#nowPage.np-mini .np-seek{max-width:none;gap:8px}
+#nowPage.np-mini .np-time{font-size:10px;min-width:30px}
+#nowPage.np-mini .np-ctrl{gap:8px}
+#nowPage.np-mini .np-ctrl .pbtn{width:32px;height:32px}
+#nowPage.np-mini .np-ctrl .pbtn svg{width:18px;height:18px}
+#nowPage.np-mini .np-ctrl #npPlay.pbtn.big{width:42px;height:42px}
+#nowPage.np-mini .np-ed-bar,#nowPage.np-mini .np-ed-hint{display:none!important}
+</style>
+<script>
+(function(){
+  Object.assign(DICT.ru,{npMini:'Мини-режим',npFull:'Развернуть',hintShow:'Двойной клик, чтобы показать подсказку',hintHide:'Двойной клик, чтобы скрыть подсказку'});
+  Object.assign(DICT.en,{npMini:'Mini player',npFull:'Expand',hintShow:'Double-click to show the tip',hintHide:'Double-click to hide the tip'});
+  Object.assign(DICT.es,{npMini:'Modo mini',npFull:'Expandir',hintShow:'Doble clic para mostrar el consejo',hintHide:'Doble clic para ocultar el consejo'});
+  Object.assign(DICT.fr,{npMini:'Mode mini',npFull:'Agrandir',hintShow:'Double-cliquez pour afficher l’astuce',hintHide:'Double-cliquez pour masquer l’astuce'});
+  Object.assign(DICT.de,{npMini:'Mini-Modus',npFull:'Vergrößern',hintShow:'Doppelklick, um den Hinweis anzuzeigen',hintHide:'Doppelklick, um den Hinweis auszublenden'});
+  ICON.pip='<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="11" y="11" width="8" height="6" rx="1"/>';
+
+  // 1. Подсказка «Перетаскивайте…»: двойной клик скрывает и показывает
+  if(typeof ov.hideDragHint!=='boolean'){ ov.hideDragHint=false; saveOv(); }
+  function paintDragHint(){
+    const h=document.getElementById('dragHint');
+    if(!h) return;
+    h.classList.toggle('hint-hidden',!!ov.hideDragHint);
+    h.title=T(ov.hideDragHint?'hintShow':'hintHide');
+  }
+  document.addEventListener('dblclick',e=>{
+    const h=(e.target&&e.target.closest)?e.target.closest('#dragHint'):null;
+    if(!h) return;
+    e.preventDefault();
+    ov.hideDragHint=!ov.hideDragHint;
+    saveOv();
+    paintDragHint();
+  });
+  const _rl72=renderLib;
+  renderLib=function(){
+    _rl72.apply(this,arguments);
+    paintDragHint();
+  };
+
+  // 2. Мини-режим страницы «Сейчас играет»
+  const pageEl=document.getElementById('nowPage');
+  if(!pageEl) return;
+  const miniBtn=document.createElement('button');
+  miniBtn.type='button';
+  miniBtn.id='npMiniBtn';
+  miniBtn.className='np-mini-btn';
+  pageEl.appendChild(miniBtn);
+  function paintMini(){
+    const mini=pageEl.classList.contains('np-mini');
+    miniBtn.innerHTML=svg(mini?'fs':'pip');
+    miniBtn.title=T(mini?'npFull':'npMini');
+  }
+  miniBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(pageEl.classList.contains('np-edit')) return;
+    pageEl.classList.toggle('np-mini');
+    paintMini();
+  });
+  const _cn72=closeNow;
+  closeNow=function(){
+    _cn72.apply(this,arguments);
+    if(!npOpen) pageEl.classList.remove('np-mini');
+    paintMini();
+  };
+  const _as72=applyStatic;
+  applyStatic=function(){
+    _as72.apply(this,arguments);
+    paintMini();
+    paintDragHint();
+  };
+
+  paintMini();
+  paintDragHint();
+})();
+</script>
+<!-- PATCH-1.7.2 END -->
+<!-- PATCH-1.7.3 START -->
+<script>
+(function(){
+  Object.assign(DICT.ru,{npMiniWin:'Мини-плеер в отдельном окне'});
+  Object.assign(DICT.en,{npMiniWin:'Mini player in a separate window'});
+  Object.assign(DICT.es,{npMiniWin:'Mini reproductor en una ventana aparte'});
+  Object.assign(DICT.fr,{npMiniWin:'Mini-lecteur dans une fenêtre séparée'});
+  Object.assign(DICT.de,{npMiniWin:'Mini-Player in einem eigenen Fenster'});
+  ICON.pip=ICON.pip||'<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="11" y="11" width="8" height="6" rx="1"/>';
+
+  function paintMiniBtn(){
+    const b=document.getElementById('npMiniBtn');
+    if(!b) return;
+    b.innerHTML=svg('pip');
+    b.title=T('npMiniWin');
+  }
+
+  // Заменяем кнопку: старый обработчик мини-режима внутри окна больше не срабатывает
+  const old=document.getElementById('npMiniBtn');
+  if(old){
+    const nb=old.cloneNode(false);
+    old.replaceWith(nb);
+    nb.addEventListener('click',e=>{ e.stopPropagation(); post({type:'openMini'}); });
+  }
+  const pageEl=document.getElementById('nowPage');
+  if(pageEl) pageEl.classList.remove('np-mini');
+  paintMiniBtn();
+  const _as73=applyStatic;
+  applyStatic=function(){ _as73.apply(this,arguments); paintMiniBtn(); };
+
+  let miniOn=false, miniTimer=0;
+  function postMiniState(){
+    const np_=nowPlaying();
+    post({
+      type:'miniState',
+      has: !!np_,
+      title: np_ ? np_.t.shown : 'SWIFIG',
+      artist: np_ ? np_.al.dartist : T('chooseAlbum'),
+      cover: (np_ && np_.al.cover) ? np_.al.cover : '',
+      color: np_ ? np_.al.color : '#5a4bd1',
+      paused: audio.paused,
+      cur: audio.currentTime || 0,
+      dur: audio.duration || 0,
+      rep: !!S.rep, bg: (ov.theme==='light'?'#f3f3f7':(ov.theme==='black'?'#000000':'#0b0b0e'))
+    });
+  }
+  function miniCommand(m){
+    switch(m.cmd){
+      case 'toggle': togglePlay(); break;
+      case 'next': next(); break;
+      case 'prev': prev(); break;
+      case 'back10': jump(-10); break;
+      case 'rep':
+        S.rep=!S.rep;
+        { const r=document.getElementById('rep'); if(r) r.classList.toggle('on',S.rep); }
+        break;
+      case 'seek':
+        if(audio.duration) audio.currentTime=Math.max(0,Math.min(1,+m.v))*audio.duration;
+        break;
+      case 'expand':
+        if(nowPlaying()) openNow();
+        break;
+      case 'hide':
+        break;
+    }
+    postMiniState();
+  }
+  chrome.webview.addEventListener('message',e=>{
+    const m=e.data;
+    if(!m||typeof m!=='object') return;
+    if(m.type==='miniVisible'){
+      miniOn=!!m.on;
+      clearInterval(miniTimer);
+      miniTimer=0;
+      if(miniOn){
+        postMiniState();
+        miniTimer=setInterval(postMiniState,250);
+      }
+    } else if(m.type==='miniCmd'){
+      miniCommand(m);
+    }
+  });
+})();
+</script>
+<!-- PATCH-1.7.3 END -->
+<!-- PATCH-1.7.4 START -->
+<style>
+@font-face{font-family:'Play';src:url('fonts/Play-Regular.ttf') format('truetype');font-display:swap}
+</style>
+<script>
+(function(){
+  // Шрифт Play
+  FONTS.play='"Play","Segoe UI",system-ui,sans-serif';
+  FAMILY.play='Play';
+  const fira=document.querySelector('#viewSet [data-k="font"][data-v="fira"]');
+  if(fira && !document.querySelector('#viewSet [data-k="font"][data-v="play"]')){
+    fira.insertAdjacentHTML('afterend','<button class="opt" data-k="font" data-v="play">Play</button>');
+  }
+
+  // Итальянский язык
+  DICT.it=Object.assign({},DICT.en,{
+    library:'Libreria',settings:'Impostazioni',addFolder:'Aggiungi cartella',addFiles:'Aggiungi file',listen:'Ascolta',manage:'Gestisci',back:'Indietro',hideMenu:'Nascondi menu',search:'Cerca',sortArtist:'Artista',sortTitle:'Titolo',gridView:'Griglia',listView:'Elenco',colsTitle:'Album per riga',
+    empty:'Aggiungi una cartella di musica o dei file singoli.',emptyFolder:'Aggiungi cartella',emptyFiles:'Aggiungi file',emptyNone:'Vuota',cover:'Copertina',coverHint:'Clicca per aprire la copertina',color:'Colore',hexPlaceholder:'#RRGGBB',tracks:'Tracce',album:'Album',nameEdit:'Nome (clicca per modificare)',duration:'Durata',format:'Formato',size:'Dimensione',mb:'MB',
+    play:'Riproduci',nothing:'Nessuna riproduzione',chooseAlbum:'Scegli un album',unknownArtist:'Artista sconosciuto',back10:'Indietro di 10 secondi',prev:'Precedente',next:'Successivo',repeat:'Ripeti album',playPause:'Riproduci o pausa',mute:'Silenzia',unmute:'Riattiva audio',fullscreen:'Schermo intero (F11)',exitFull:'Esci da schermo intero (Esc)',
+    language:'Lingua',theme:'Tema',themeDark:'Scuro',themeLight:'Chiaro',themeBlack:'Nero',accent:'Colore di accento',font:'Carattere',fontSystem:'Di sistema',libFolders:'Cartelle della libreria',noFolders:'Nessuna cartella',remove:'Rimuovi',clearLib:'Svuota libreria',clearConfirm:'Svuotare la libreria? I file sul disco non verranno eliminati.',
+    about:'Info',aboutText:'SWIFIG è un lettore audio locale gratuito, un progetto per principianti che punta a offrire molte funzioni.',aboutBy:'Progetto realizzato da SWIPR (SWIPER4IK).',aboutVer:'Versione attuale - 0.0.0.5',aboutSiteLabel:'Sito principale',
+    npNow:'In riproduzione',npClose:'Chiudi',sortAdded:'Aggiunti di recente',sortTracks:'Più tracce',sortCustom:'Ordine personalizzato',dragHint:'Trascina album e cartelle per impostare il tuo ordine',dndSaved:'Ordine salvato',
+    folder:'Cartella',fdAddAlbum:'Aggiungi album',fdDelete:'Elimina cartella',fdCreate:'Crea',fdCancel:'Annulla',fdDone:'Fatto',coverSetOther:'Scegli un’altra copertina',coverCancel:'Annulla',
+    kindTitle:'Tipo di pubblicazione',kindAlbum:'Album',kindMixtape:'Mixtape',kindSingle:'Singolo',kindEp:'EP',kindCompilation:'Compilation',kindOst:'OST',kindPlaylist:'Playlist',kindCancel:'Annulla',
+    ghTitle:'Problemi, errori o suggerimenti? Lascia un commento',ghBtn:'Apri il repository',
+    sysLang:'Dal sistema',exitApp:'Esci'
+  });
+
+  // Счётчики: «пластинки» для смешанных релизов и итальянский
+  const _cntBase74=cnt;
+  function mixWord74(n){
+    const f={ru:['пластинка','пластинки','пластинок'],en:['release','releases'],es:['lanzamiento','lanzamientos'],fr:['sortie','sorties'],de:['Veröffentlichung','Veröffentlichungen'],it:['pubblicazione','pubblicazioni']}[LANG]||['release','releases'];
+    if(LANG==='ru'){const m=n%100,d=n%10;return (m>=11&&m<=14)?f[2]:d===1?f[0]:(d>=2&&d<=4)?f[1]:f[2];}
+    return n===1?f[0]:f[1];
+  }
+  cnt=function(n,k){
+    if(k==='album' && window.__mixedRel) return `${n} ${mixWord74(n)}`;
+    if(LANG==='it'){
+      if(k==='album') return `${n} album`;
+      if(k==='track') return `${n} ${n===1?'traccia':'tracce'}`;
+    }
+    return _cntBase74(n,k);
+  };
+  const _refreshBase74=refresh;
+  refresh=function(){
+    window.__mixedRel=S.albums.some(a=>{const kk=ov.albumKinds&&ov.albumKinds[a.key];return !!kk&&kk!=='album';});
+    _refreshBase74.apply(this,arguments);
+  };
+
+  applyStatic();
+  refresh();
+})();
+</script>
+<!-- PATCH-1.7.4 END -->
+<!-- PATCH-1.7.6 START -->
+<style>
+#qBtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--soft);flex:none;margin:0 4px}
+#qBtn:hover{background:var(--hover2);color:var(--text)}
+#qBtn.has{color:var(--accent)}
+#qBtn svg{width:17px;height:17px}
+.q-pop{position:fixed;z-index:650;width:340px;max-height:55vh;display:flex;flex-direction:column;background:var(--panel2);border-radius:16px;box-shadow:0 22px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s;overflow:hidden}
+.q-pop.open{opacity:1;transform:none;pointer-events:auto}
+.q-head{padding:14px 16px 10px;font-weight:800;font-size:15px}
+.q-list{overflow-y:auto;padding:0 8px;display:flex;flex-direction:column;gap:2px}
+.q-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.q-row:hover{background:var(--hover2)}
+.q-num{color:var(--muted);font-size:12px;min-width:18px;text-align:right}
+.q-txt{flex:1;min-width:0}
+.q-t{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-a{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.q-x:hover{background:var(--hover2);color:var(--text)}
+.q-empty{padding:18px 16px 22px;color:var(--muted);font-size:13px}
+.q-foot{display:flex;justify-content:flex-end;padding:10px 12px 12px}
+</style>
+<script>
+(function(){
+  if(!Array.isArray(ov.queue)) ov.queue=[];
+  saveOv();
+
+  const TXT={
+    ru:{qTitle:'Очередь',qEmpty:'Очередь пуста',qClear:'Очистить',qRemove:'Убрать',qAdd:'Добавить в очередь',qPlayNext:'Играть следующим',qAdded:'Добавлено в очередь',qNextDone:'Будет играть следующим'},
+    en:{qTitle:'Queue',qEmpty:'The queue is empty',qClear:'Clear',qRemove:'Remove',qAdd:'Add to queue',qPlayNext:'Play next',qAdded:'Added to queue',qNextDone:'Will play next'},
+    es:{qTitle:'Cola',qEmpty:'La cola está vacía',qClear:'Vaciar',qRemove:'Quitar',qAdd:'Añadir a la cola',qPlayNext:'Reproducir a continuación',qAdded:'Añadido a la cola',qNextDone:'Sonará a continuación'},
+    fr:{qTitle:'File d’attente',qEmpty:'La file d’attente est vide',qClear:'Vider',qRemove:'Retirer',qAdd:'Ajouter à la file',qPlayNext:'Lire ensuite',qAdded:'Ajouté à la file',qNextDone:'Sera lu ensuite'},
+    de:{qTitle:'Warteschlange',qEmpty:'Die Warteschlange ist leer',qClear:'Leeren',qRemove:'Entfernen',qAdd:'Zur Warteschlange hinzufügen',qPlayNext:'Als Nächstes abspielen',qAdded:'Zur Warteschlange hinzugefügt',qNextDone:'Wird als Nächstes gespielt'},
+    it:{qTitle:'Coda',qEmpty:'La coda è vuota',qClear:'Svuota',qRemove:'Rimuovi',qAdd:'Aggiungi alla coda',qPlayNext:'Riproduci dopo',qAdded:'Aggiunto alla coda',qNextDone:'Verrà riprodotto dopo'}
+  };
+  for(const l of Object.keys(TXT)){ DICT[l]=Object.assign(DICT[l]||{},TXT[l]); }
+  ICON.queue='<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>';
+  const X_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  // Подписи, которые должны сразу меняться при смене языка
+  const COLS={
+    ru:['1 колонка','2 колонки','3 колонки'],en:['1 column','2 columns','3 columns'],
+    es:['1 columna','2 columnas','3 columnas'],fr:['1 colonne','2 colonnes','3 colonnes'],
+    de:['1 Spalte','2 Spalten','3 Spalten'],it:['1 colonna','2 colonne','3 colonne']
+  };
+  const COLS_TITLE={
+    ru:'Колонки на странице настроек',en:'Columns on the settings page',es:'Columnas en la página de ajustes',
+    fr:'Colonnes sur la page des paramètres',de:'Spalten auf der Einstellungsseite',it:'Colonne nella pagina impostazioni'
+  };
+  const lg=()=>(LANG in COLS)?LANG:'en';
+
+  const volIc=document.getElementById('volIc');
+  const vol=document.getElementById('vol');
+
+  // Кнопка очереди слева от громкости
+  const qBtn=document.createElement('button');
+  qBtn.id='qBtn';
+  qBtn.type='button';
+  qBtn.innerHTML=svg('queue');
+  if(volIc && volIc.parentElement) volIc.parentElement.insertBefore(qBtn,volIc);
+
+  const pop=document.createElement('div');
+  pop.className='q-pop';
+  pop.id='qPop';
+  document.body.appendChild(pop);
+
+  const qctx=document.createElement('div');
+  qctx.className='ctx-menu';
+  qctx.id='qCtx';
+  document.body.appendChild(qctx);
+
+  let qPending=null;
+  let qInternal=false;
+
+  function qResolve(path){
+    for(const al of S.albums){
+      const i=al.tracks.findIndex(t=>t.path===path);
+      if(i>=0) return {al:al,i:i};
+    }
+    return null;
+  }
+
+  function qToast(msg){
+    let t=document.getElementById('qToastEl');
+    if(!t){
+      t=document.createElement('div');
+      t.id='qToastEl';
+      t.className='trk-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove('show'),1400);
+  }
+
+  function qPaintBtn(){
+    const n=ov.queue.length;
+    qBtn.classList.toggle('has',n>0);
+    qBtn.title=T('qTitle')+(n?' ('+n+')':'');
+  }
+
+  function qRender(){
+    const n=ov.queue.length;
+    let html='<div class="q-head">'+esc(T('qTitle'))+(n?' · '+n:'')+'</div><div class="q-list">';
+    if(!n) html+='<div class="q-empty">'+esc(T('qEmpty'))+'</div>';
+    ov.queue.forEach((p,i)=>{
+      const r=qResolve(p);
+      const title=r?r.al.tracks[r.i].shown:p.split(/[\\/]/).pop();
+      const artist=r?r.al.dartist:'';
+      html+='<div class="q-row" data-qi="'+i+'"><span class="q-num">'+(i+1)+'</span><div class="q-txt"><div class="q-t">'+esc(title)+'</div><div class="q-a">'+esc(artist)+'</div></div><button class="q-x" type="button" data-qrm="'+i+'" title="'+esc(T('qRemove'))+'">'+X_SVG+'</button></div>';
+    });
+    html+='</div>';
+    if(n) html+='<div class="q-foot"><button class="pill ghost" type="button" data-qclear="1">'+esc(T('qClear'))+'</button></div>';
+    pop.innerHTML=html;
+  }
+
+  function qSave(){
+    saveOv();
+    qPaintBtn();
+    if(pop.classList.contains('open')) qRender();
+  }
+
+  // Запуск трека из очереди: помечаем, чтобы не сработало правило «ручного» запуска
+  function qPlay(r){
+    qInternal=true;
+    try{ playTrack(r.al,r.i); } finally{ qInternal=false; }
+  }
+
+  // Берём следующий трек из очереди. true, если что-то запустили.
+  function qNextFromQueue(){
+    while(ov.queue.length){
+      const path=ov.queue.shift();
+      const r=qResolve(path);
+      if(r){
+        qSave();
+        qPlay(r);
+        return true;
+      }
+    }
+    qSave();
+    return false;
+  }
+
+  // Ничего не загружено или трек закончился: очередь стартует сама
+  function qIdle(){ return !S.curPath || !audio.src || audio.ended; }
+  function qKick(){ if(ov.queue.length && qIdle()) qNextFromQueue(); }
+
+  function qAddPaths(paths,front){
+    if(!paths.length) return;
+    if(front) ov.queue.unshift(...paths);
+    else ov.queue.push(...paths);
+    qSave();
+    qKick();
+  }
+
+  // Если альбом уже играет, в очередь попадают только треки после текущего
+  function qAlbumPaths(al){
+    let paths=al.tracks.map(t=>t.path);
+    if(S.playKey===al.key && S.curPath){
+      const ci=paths.indexOf(S.curPath);
+      if(ci>=0) paths=paths.slice(ci+1);
+    }
+    return paths;
+  }
+  function qAddAlbum(al,front){
+    if(!al||!al.tracks.length) return;
+    qAddPaths(qAlbumPaths(al),front);
+    qToast(T(front?'qNextDone':'qAdded'));
+  }
+  function qAddTrack(al,t,front){
+    qAddPaths([t.path],front);
+    qToast(T(front?'qNextDone':'qAdded'));
+  }
+
+  // Подписи кнопки, меню колонок и окна очереди: пересобираем при смене языка
+  function fixCols(){
+    const g=lg();
+    const cp=document.getElementById('setColsPop');
+    if(cp) cp.querySelectorAll('button[data-n]').forEach(b=>{
+      const t=COLS[g][(+b.dataset.n)-1];
+      if(b.textContent!==t) b.textContent=t;
+    });
+    const cb=document.getElementById('setColsBtn');
+    if(cb && cb.title!==COLS_TITLE[g]) cb.title=COLS_TITLE[g];
+  }
+  function paintLabels(){
+    fixCols();
+    qPaintBtn();
+    if(pop.classList.contains('open')) qRender();
+  }
+  const cpEl=document.getElementById('setColsPop');
+  if(cpEl) new MutationObserver(fixCols).observe(cpEl,{childList:true,subtree:true,characterData:true});
+
+  const _as76=applyStatic;
+  applyStatic=function(){
+    _as76.apply(this,arguments);
+    paintLabels();
+  };
+  const _sv76=setView;
+  setView=function(){
+    const r=_sv76.apply(this,arguments);
+    fixCols();
+    return r;
+  };
+
+  // Очередь важнее обычного порядка: «Далее» из любого места
+  const _next76=next;
+  next=function(){
+    if(qNextFromQueue()) return;
+    return _next76.apply(this,arguments);
+  };
+  const nextBtn=document.getElementById('next');
+  if(nextBtn){
+    nextBtn.addEventListener('click',e=>{
+      if(ov.queue.length && qNextFromQueue()) e.stopImmediatePropagation();
+    },true);
+  }
+
+  // Окончание трека: сначала очередь
+  audio.addEventListener('ended',e=>{
+    if(ov.queue.length && qNextFromQueue()) e.stopImmediatePropagation();
+  },true);
+
+  // Ручной запуск трека из альбома: записи этого альбома убираем из очереди,
+  // чтобы альбом играл дальше по своему порядку
+  const _pt76=playTrack;
+  playTrack=function(al,i){
+    if(!qInternal && al && ov.queue.length){
+      const set=new Set(al.tracks.map(t=>t.path));
+      const before=ov.queue.length;
+      ov.queue=ov.queue.filter(p=>!set.has(p));
+      if(ov.queue.length!==before) qSave();
+    }
+    return _pt76.apply(this,arguments);
+  };
+
+  // Кнопка очереди и окно
+  qBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(pop.classList.contains('open')){ pop.classList.remove('open'); return; }
+    const r=qBtn.getBoundingClientRect();
+    pop.style.right=(innerWidth-r.right)+'px';
+    pop.style.bottom=(innerHeight-r.top+10)+'px';
+    qRender();
+    pop.classList.add('open');
+  });
+  pop.addEventListener('click',e=>{
+    const rm=e.target.closest('[data-qrm]');
+    if(rm){
+      e.stopPropagation();
+      ov.queue.splice(+rm.dataset.qrm,1);
+      qSave();
+      return;
+    }
+    if(e.target.closest('[data-qclear]')){
+      ov.queue=[];
+      qSave();
+      return;
+    }
+    const row=e.target.closest('[data-qi]');
+    if(row){
+      const i=+row.dataset.qi;
+      const path=ov.queue[i];
+      if(!path) return;
+      ov.queue.splice(i,1);
+      const r=qResolve(path);
+      if(r) qPlay(r);
+      qSave();
+    }
+  });
+
+  // Меню трека
+  function qShowCtx(x,y){
+    qctx.classList.add('open');
+    const r=qctx.getBoundingClientRect();
+    qctx.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';
+    qctx.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+  }
+  qctx.addEventListener('click',e=>{
+    const b=e.target.closest('[data-qa]');
+    if(!b||!qPending) return;
+    qAddTrack(qPending.al,qPending.t,b.dataset.qa==='playnext');
+    qPending=null;
+    qctx.classList.remove('open');
+  });
+
+  // Закрываем свои окна при клике мимо и по Escape
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#qCtx')) qctx.classList.remove('open');
+    if(!e.target.closest('#qPop') && !e.target.closest('#qBtn')) pop.classList.remove('open');
+  });
+  addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      qctx.classList.remove('open');
+      pop.classList.remove('open');
+    }
+  });
+  // Любой правый клик сначала закрывает наше меню (регистрируем раньше остальных)
+  document.addEventListener('contextmenu',()=>{ qctx.classList.remove('open'); });
+
+  // Трек под курсором: ищем строку внутри #tracks и берём трек, название которого в ней есть.
+  // Работает и во вкладке «Слушать», и в «Управление».
+  function trackFromTarget(target){
+    const root=document.getElementById('tracks');
+    const al=curAlbum();
+    if(!root||!al||!target||!root.contains(target)) return null;
+    let el=target;
+    while(el && el!==root){
+      const txt=el.textContent||'';
+      let best=null;
+      for(const t of al.tracks){
+        if(t.shown && txt.includes(t.shown) && (!best || t.shown.length>best.shown.length)) best=t;
+      }
+      if(best) return best;
+      el=el.parentElement;
+    }
+    return null;
+  }
+  document.addEventListener('contextmenu',e=>{
+    const t=trackFromTarget(e.target);
+    if(!t) return;
+    e.preventDefault();
+    const menu=document.getElementById('ctxMenu');
+    if(menu) menu.classList.remove('open');
+    qPending={al:curAlbum(),t:t};
+    qctx.innerHTML='<button type="button" data-qa="playnext">'+esc(T('qPlayNext'))+'</button><button type="button" data-qa="queue">'+esc(T('qAdd'))+'</button>';
+    qShowCtx(e.clientX,e.clientY);
+  });
+
+  // Правый клик по альбому в библиотеке: дописываем пункты очереди в существующее меню
+  document.addEventListener('contextmenu',e=>{
+    const card=e.target.closest ? e.target.closest('#grid .album[data-key], #fdGrid .album[data-key]') : null;
+    if(!card) return;
+    const menu=document.getElementById('ctxMenu');
+    const addBtn=menu && menu.querySelector('[data-cact="addto"]');
+    if(!addBtn || menu.querySelector('[data-cact="queue"]')) return;
+    const key=card.dataset.key;
+    addBtn.insertAdjacentHTML('afterend','<button type="button" data-cact="queue">'+esc(T('qAdd'))+'</button><button type="button" data-cact="playnext">'+esc(T('qPlayNext'))+'</button>');
+    const old=menu.onclick;
+    menu.onclick=ev=>{
+      const b=ev.target.closest('[data-cact]');
+      if(b && (b.dataset.cact==='queue' || b.dataset.cact==='playnext')){
+        menu.classList.remove('open');
+        qAddAlbum(albumByKey(key),b.dataset.cact==='playnext');
+        return;
+      }
+      if(old) old.call(menu,ev);
+    };
+  });
+
+
+
+  qPaintBtn();
+  paintLabels();
+})();
+</script>
+<!-- PATCH-1.7.6 END -->
+<!-- PATCH-1.7.7 START -->
+<script>
+(function(){
+  const SF={
+    ru:['Открывать на весь экран','Да','Нет'],en:['Open in full screen','Yes','No'],
+    es:['Abrir en pantalla completa','Sí','No'],fr:['Ouvrir en plein écran','Oui','Non'],
+    de:['Im Vollbild öffnen','Ja','Nein'],it:['Apri a schermo intero','Sì','No']
+  };
+  const lbl=()=>SF[(LANG in SF)?LANG:'en'];
+
+  if(ov.startFull===undefined){ ov.startFull=true; saveOv(); }
+
+  // Цвет верхней полосы: проверяем тему раз в полсекунды и отправляем в C# при изменении
+  function syncTitle(){
+    const th=ov.theme||'dark';
+    if(th!==window.__lastTitleTheme){
+      window.__lastTitleTheme=th;
+      post({type:'titleTheme',theme:th});
+    }
+  }
+  document.addEventListener('click',()=>setTimeout(syncTitle,0));
+
+  function paintSF(){
+    const L=lbl();
+    const h=document.querySelector('#viewSet h2[data-sf-h]');
+    if(h) h.textContent=L[0];
+    document.querySelectorAll('#viewSet [data-sf]').forEach(b=>{
+      const on=b.dataset.sf==='on';
+      b.textContent=on?L[1]:L[2];
+      b.classList.toggle('on',(ov.startFull!==false)===on);
+    });
+  }
+
+  const viewSet=document.getElementById('viewSet');
+  if(viewSet && !viewSet.querySelector('[data-sf-h]')){
+    const anchor=viewSet.querySelector('h2[data-t="plTitle"]')||viewSet.querySelector('h2[data-t="libFolders"]');
+    if(anchor){
+      const host=anchor.closest('.set-sec')||anchor;
+      const sec=document.createElement('div');
+      sec.className='set-sec';
+      sec.innerHTML='<h2 data-sf-h></h2><div class="pills"><button class="opt" type="button" data-sf="on"></button><button class="opt" type="button" data-sf="off"></button></div>';
+      host.parentElement.insertBefore(sec,host);
+    }
+  }
+  if(viewSet){
+    viewSet.addEventListener('click',e=>{
+      const b=e.target.closest('[data-sf]');
+      if(!b) return;
+      ov.startFull=b.dataset.sf==='on';
+      saveOv();
+      paintSF();
+    });
+  }
+
+  const _rs78=renderSettings;
+  renderSettings=function(){
+    _rs78.apply(this,arguments);
+    paintSF();
+  };
+  const _as78=applyStatic;
+  applyStatic=function(){
+    _as78.apply(this,arguments);
+    paintSF();
+  };
+
+  post({type:'ensureFull',on:ov.startFull!==false});
+  syncTitle();
+  paintSF();
+})();
+</script>
+<!-- PATCH-1.7.7 END -->
+<!-- PATCH-1.7.9 START -->
+<script>
+(function(){
+  const KEY='swifig.libcache';
+  const ch=window.chrome&&window.chrome.webview;
+  if(!ch || typeof ch.dispatchEvent!=='function') return;
+
+  // Запоминаем последнюю большую передачу библиотеки от C#
+  ch.addEventListener('message',e=>{
+    if(e.__replay) return;
+    const d=e.data;
+    if(!d||typeof d!=='object') return;
+    let raw='';
+    try{ raw=JSON.stringify(d); }catch(err){ return; }
+    if(raw.length<20000) return;
+    try{ localStorage.setItem(KEY,raw); }catch(err){}
+  });
+
+  // При запуске сразу отдаём интерфейсу сохранённую библиотеку
+  let saved=null;
+  try{ saved=localStorage.getItem(KEY); }catch(err){}
+  if(saved){
+    setTimeout(()=>{
+      try{
+        const ev=new MessageEvent('message',{data:JSON.parse(saved)});
+        ev.__replay=true;
+        ch.dispatchEvent(ev);
+      }catch(err){}
+    },0);
+  }
+})();
+</script>
+<!-- PATCH-1.7.9 END -->
+<!-- PATCH-1.8.2 START -->
+<style>
+#presetNav:not(:empty){margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+#presetNav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:12px;color:var(--soft);font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#presetNav button:hover{background:var(--hover2);color:var(--text)}
+#presetNav .pn{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--hover2);font-size:12px;font-weight:800;flex:none}
+#sidSec{margin:0 0 28px;max-width:760px}
+#sidSec input{width:100%;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);font:600 12.5px Consolas,ui-monospace,monospace;outline:none}
+#sidSec input:focus{border-color:var(--accent)}
+#sidSec .pills{margin-top:10px}
+#sidHint{color:var(--muted);margin:0 0 10px;font-size:13px;line-height:1.45}
+</style>
+<script>
+(function(){
+  const L={
+    ru:{h:'Идентификатор настроек',hint:'Короткий код, до 50 символов. Меняется при каждом изменении настроек. Цвета и альбомы в него не входят. Вставьте чужой код и нажмите «Применить».',apply:'Применить',copy:'Скопировать',save:'Сохранить как сборку',copied:'Код скопирован',bad:'Неверный код',ok:'Настройки применены',ask:'Название сборки',full:'Все 9 сборок заняты. Удалите одну.',saved:'Сборка сохранена',delAsk:'Удалить эту сборку?',tip:'Клик — применить, правый клик — удалить'},
+    en:{h:'Settings ID',hint:'A short code of up to 50 characters. It changes with every settings change. Colours and albums are not included. Paste someone else’s code and press “Apply”.',apply:'Apply',copy:'Copy',save:'Save as build',copied:'Code copied',bad:'Invalid code',ok:'Settings applied',ask:'Build name',full:'All 9 builds are taken. Delete one.',saved:'Build saved',delAsk:'Delete this build?',tip:'Click to apply, right-click to delete'},
+    es:{h:'Identificador de ajustes',hint:'Código corto, hasta 50 caracteres. Cambia con cada ajuste. Los colores y los álbumes no se incluyen. Pegue un código y pulse «Aplicar».',apply:'Aplicar',copy:'Copiar',save:'Guardar como compilación',copied:'Código copiado',bad:'Código no válido',ok:'Ajustes aplicados',ask:'Nombre de la compilación',full:'Las 9 compilaciones están ocupadas. Borre una.',saved:'Compilación guardada',delAsk:'¿Borrar esta compilación?',tip:'Clic para aplicar, clic derecho para borrar'},
+    fr:{h:'Identifiant des paramètres',hint:'Code court, jusqu’à 50 caractères. Il change à chaque modification. Les couleurs et les albums ne sont pas inclus. Collez un code et cliquez sur « Appliquer ».',apply:'Appliquer',copy:'Copier',save:'Enregistrer comme build',copied:'Code copié',bad:'Code invalide',ok:'Paramètres appliqués',ask:'Nom du build',full:'Les 9 builds sont pris. Supprimez-en un.',saved:'Build enregistré',delAsk:'Supprimer ce build ?',tip:'Clic pour appliquer, clic droit pour supprimer'},
+    de:{h:'Einstellungs-ID',hint:'Kurzer Code, bis zu 50 Zeichen. Er ändert sich bei jeder Einstellung. Farben und Alben sind nicht enthalten. Code einfügen und „Übernehmen“ tippen.',apply:'Übernehmen',copy:'Kopieren',save:'Als Build speichern',copied:'Code kopiert',bad:'Ungültiger Code',ok:'Einstellungen übernommen',ask:'Name des Builds',full:'Alle 9 Builds sind belegt. Lösche einen.',saved:'Build gespeichert',delAsk:'Diesen Build löschen?',tip:'Klicken zum Übernehmen, Rechtsklick zum Löschen'},
+    it:{h:'ID impostazioni',hint:'Codice breve, fino a 50 caratteri. Cambia a ogni modifica. Colori e album non sono inclusi. Incolla un codice e premi «Applica».',apply:'Applica',copy:'Copia',save:'Salva come build',copied:'Codice copiato',bad:'Codice non valido',ok:'Impostazioni applicate',ask:'Nome della build',full:'Tutte le 9 build sono occupate. Eliminane una.',saved:'Build salvata',delAsk:'Eliminare questa build?',tip:'Clic per applicare, clic destro per eliminare'}
+  };
+  const TX=()=>L[LANG]||L.en;
+  const PFX='SW2-';
+  const B36=36;
+  const EXCL=/accent|colou?r|hex|palette|swatch|album|preset|sid|search|sort/i;
+  const HOVER_RE=/наведен|hover|survol|berfahr|passa|pasar|mouse/i;
+
+  // ===== Код настроек =====
+  // Не входят в код: цвета, альбомы, поиск, сортировка, пресеты, сам блок ID
+  const SKIP=/accent|colou?r|hex|palette|swatch|album|preset|sid|search|sort|pal/i;
+  const LET={cover:'c',info:'i',ctrl:'k',seek:'s',vol:'v'};
+  const UNLET={c:'cover',i:'info',k:'ctrl',s:'seek',v:'vol'};
+  const PL_DEF={L:['cover','info'],C:['ctrl','seek'],R:['vol']};
+
+  // Все переключатели: настройки, полноэкранный режим, колонки, вид, нижняя панель
+  function groupsNow(){
+    const m={};
+    const add=(name,val,el)=>{
+      if(val===undefined||val===null||val==='') return;
+      if(SKIP.test(name)) return;
+      const g=m[name]||(m[name]={vals:[],on:null});
+      if(g.vals.indexOf(val)<0) g.vals.push(val);
+      if(el.classList.contains('on')) g.on=val;
+    };
+    document.querySelectorAll('#viewSet [data-k]').forEach(b=>add('k:'+b.dataset.k,b.dataset.v,b));
+    document.querySelectorAll('#viewSet [data-sf]').forEach(b=>add('sf',b.dataset.sf,b));
+    document.querySelectorAll('#setColsPop [data-n]').forEach(b=>add('setCols',b.dataset.n,b));
+    document.querySelectorAll('.colbtn[data-n]').forEach(b=>add('cols',b.dataset.n,b));
+    document.querySelectorAll('[data-layout]').forEach(b=>add('layout',b.dataset.layout,b));
+    return m;
+  }
+  const namesOf=m=>Object.keys(m).sort();
+  const widthOf=g=>g.vals.length>B36?2:1;
+  const pad=(n,w)=>{ let s=n.toString(B36); while(s.length<w) s='0'+s; return s; };
+
+  function plCode(){
+    const L=ov.plLayout||PL_DEF;
+    return ['L','C','R'].map(z=>(L[z]||[]).map(b=>LET[b]||'').join('')).join('.');
+  }
+  function plFromCode(s){
+    const parts=s.split('.');
+    if(parts.length!==3) throw new Error('bad');
+    const out={};
+    ['L','C','R'].forEach((z,i)=>{
+      out[z]=[...parts[i]].map(ch=>{ if(!UNLET[ch]) throw new Error('bad'); return UNLET[ch]; });
+    });
+    const all=[].concat(out.L,out.C,out.R).sort().join(',');
+    if(all!==['cover','ctrl','info','seek','vol'].join(',')) throw new Error('bad');
+    return out;
+  }
+
+  function encode(){
+    const m=groupsNow();
+    let out='';
+    namesOf(m).forEach(n=>{
+      const g=m[n];
+      out+=pad(Math.max(0,g.vals.indexOf(g.on)),widthOf(g));
+    });
+    return PFX+out+'-'+plCode();
+  }
+
+  function decode(code){
+    const s=String(code||'').trim();
+    if(s.indexOf(PFX)!==0) throw new Error('bad');
+    const rest=s.slice(PFX.length);
+    const dash=rest.indexOf('-');
+    if(dash<0) throw new Error('bad');
+    const body=rest.slice(0,dash).toLowerCase();
+    const pl=plFromCode(rest.slice(dash+1));
+    const m=groupsNow();
+    let pos=0;
+    const plan=[];
+    for(const n of namesOf(m)){
+      const g=m[n];
+      const w=widthOf(g);
+      const part=body.substr(pos,w);
+      pos+=w;
+      if(part.length!==w) throw new Error('bad');
+      const idx=parseInt(part,B36);
+      if(isNaN(idx)||idx>=g.vals.length) throw new Error('bad');
+      plan.push([n,g.vals[idx]]);
+    }
+    if(pos!==body.length) throw new Error('bad');
+    plan.push(['pl',pl]);
+    return plan;
+  }
+
+  function btnFor(n,v){
+    if(n==='sf') return document.querySelector('#viewSet [data-sf="'+v+'"]');
+    if(n==='setCols') return document.querySelector('#setColsPop [data-n="'+v+'"]');
+    if(n==='cols') return document.querySelector('.colbtn[data-n="'+v+'"]');
+    if(n==='layout') return document.querySelector('[data-layout="'+v+'"]');
+    return document.querySelector('[data-k="'+n.slice(2)+'"][data-v="'+v+'"]');
+  }
+  // Записываем значение в настройки
+  function setOv(n,v){
+    if(n==='sf') ov.startFull=(v==='on');
+    else if(n==='setCols'||n==='cols') ov[n]=+v;
+    else if(n.indexOf('k:')===0) ov[n.slice(2)]=v;
+    else ov[n]=v;
+  }
+
+  // Применяем код: сначала записываем значения, потом запускаем обработчики
+  function applyCode(code){
+    const plan=decode(code);
+    const pl=plan.pop()[1];
+    plan.forEach(([n,v])=>setOv(n,v));
+    ov.plLayout=pl;
+    saveOv();
+    plan.forEach(([n,v])=>{
+      const b=btnFor(n,v);
+      if(b && !b.classList.contains('on')) b.click();
+    });
+    if(typeof window.__plPlace==='function') window.__plPlace(pl);
+    if(typeof applyBrand==='function') applyBrand();
+    if(typeof applyTheme==='function') applyTheme();
+    if(typeof paintVol==='function') paintVol();
+    if(typeof paintCols==='function') paintCols();
+    if(typeof paintLayoutOpts==='function') paintLayoutOpts();
+    if(typeof renderSettings==='function') renderSettings();
+    if(typeof applyStatic==='function') applyStatic();
+    if(typeof refresh==='function') refresh();
+    paintId();
+  }
+
+  function toast(msg){
+    let t=document.getElementById('sidToast');
+    if(!t){
+      t=document.createElement('div');
+      t.id='sidToast';
+      t.className='trk-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove('show'),1600);
+  }
+
+  function paintId(){
+    const inp=document.getElementById('sidInput');
+    if(!inp || document.activeElement===inp) return;
+    inp.value=encode();
+  }
+
+  function paintTexts(){
+    const t=TX();
+    const set=(id,s)=>{ const e=document.getElementById(id); if(e) e.textContent=s; };
+    set('sidH',t.h);
+    set('sidHint',t.hint);
+    set('sidApply',t.apply);
+    set('sidCopy',t.copy);
+    set('sidSave',t.save);
+  }
+
+  function paintPresets(){
+    const box=document.getElementById('presetNav');
+    if(!box) return;
+    let html='';
+    for(let i=0;i<9;i++){
+      const p=ov.presets&&ov.presets[i];
+      if(!p) continue;
+      html+='<button type="button" data-slot="'+i+'" title="'+esc(TX().tip)+'"><span class="pn">'+(i+1)+'</span><span>'+esc(p.name||String(i+1))+'</span></button>';
+    }
+    box.innerHTML=html;
+  }
+
+  // Блок идентификатора: сразу под заголовком «Настройки»
+  function buildSec(){
+    if(document.getElementById('sidSec')) return;
+    const view=document.getElementById('viewSet');
+    if(!view) return;
+    const sec=document.createElement('div');
+    sec.id='sidSec';
+    sec.className='set-sec';
+    sec.innerHTML='<h2 id="sidH"></h2><div id="sidHint"></div><input id="sidInput" type="text" spellcheck="false"><div class="pills"><button class="pill" id="sidApply" type="button"></button><button class="pill ghost" id="sidCopy" type="button"></button><button class="pill ghost" id="sidSave" type="button"></button></div>';
+    const h1=view.querySelector(':scope > h1');
+    if(h1) h1.after(sec); else view.prepend(sec);
+    paintTexts();
+
+    const inp=document.getElementById('sidInput');
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){ e.preventDefault(); document.getElementById('sidApply').click(); }
+    });
+    document.getElementById('sidApply').onclick=()=>{
+      try{ applyCode(inp.value); toast(TX().ok); }
+      catch(err){ toast(TX().bad); }
+    };
+    document.getElementById('sidCopy').onclick=async()=>{
+      let ok=false;
+      try{ await navigator.clipboard.writeText(inp.value); ok=true; }catch(err){}
+      if(!ok){ inp.focus(); inp.select(); ok=document.execCommand('copy'); }
+      toast(ok?TX().copied:TX().bad);
+    };
+    document.getElementById('sidSave').onclick=()=>{
+      if(!Array.isArray(ov.presets)) ov.presets=[];
+      let slot=-1;
+      for(let i=0;i<9;i++){ if(!ov.presets[i]){ slot=i; break; } }
+      if(slot<0){ toast(TX().full); return; }
+      const name=prompt(TX().ask,String(slot+1));
+      if(name===null) return;
+      ov.presets[slot]={name:(name.trim()||String(slot+1)).slice(0,20),id:encode()};
+      saveOv();
+      paintPresets();
+      toast(TX().saved);
+    };
+    paintId();
+  }
+
+  // Сборки в боковой панели
+  function buildNav(){
+    const nav=document.querySelector('.nav');
+    if(!nav || document.getElementById('presetNav')) return;
+    const d=document.createElement('div');
+    d.id='presetNav';
+    nav.appendChild(d);
+    d.addEventListener('click',e=>{
+      const b=e.target.closest('[data-slot]');
+      if(!b) return;
+      const p=ov.presets[+b.dataset.slot];
+      if(!p) return;
+      try{ applyCode(p.id); toast(p.name); }
+      catch(err){ toast(TX().bad); }
+    });
+    d.addEventListener('contextmenu',e=>{
+      const b=e.target.closest('[data-slot]');
+      if(!b) return;
+      e.preventDefault();
+      if(!confirm(TX().delAsk)) return;
+      ov.presets[+b.dataset.slot]=null;
+      saveOv();
+      paintPresets();
+    });
+  }
+
+  // ===== Громкость: один контроллер =====
+  const volIc=document.getElementById('volIc');
+  const volEl=document.getElementById('vol');
+  let hoverMode=true;
+  let volDrag=false;
+
+  function volZone(){
+    if(!volEl||!volIc) return null;
+    let el=volEl;
+    while(el.parentElement && el.parentElement!==document.body && !el.parentElement.contains(volIc)) el=el.parentElement;
+    return el;
+  }
+  // Режим берём из настроек: кнопка «При наведении» (или её аналог) выбрана?
+  function readVolMode(){
+    const view=document.getElementById('viewSet');
+    if(!view) return;
+    const btns=[...view.querySelectorAll('[data-k]')].filter(b=>HOVER_RE.test(b.textContent||''));
+    if(!btns.length) return;
+    hoverMode=btns.some(b=>b.classList.contains('on'));
+  }
+  function volApply(show){
+    const z=volZone();
+    if(!z) return;
+    if(show){
+      ['opacity','visibility','pointer-events'].forEach(p=>z.style.removeProperty(p));
+    } else {
+      z.style.setProperty('opacity','0','important');
+      z.style.setProperty('visibility','hidden','important');
+      z.style.setProperty('pointer-events','none','important');
+    }
+  }
+  function volWant(e){
+    if(!hoverMode || volDrag) return true;
+    const near=r=>e.clientX>=r.left-10 && e.clientX<=r.right+10 && e.clientY>=r.top-10 && e.clientY<=r.bottom+10;
+    if(volIc && near(volIc.getBoundingClientRect())) return true;
+    const z=volZone();
+    if(z && near(z.getBoundingClientRect())) return true;
+    return false;
+  }
+  document.addEventListener('pointermove',e=>volApply(volWant(e)),true);
+  document.addEventListener('pointerdown',e=>{ if(volEl && volEl.contains(e.target)) volDrag=true; },true);
+  addEventListener('pointerup',()=>{ volDrag=false; },true);
+  addEventListener('pointercancel',()=>{ volDrag=false; },true);
+  document.documentElement.addEventListener('pointerleave',()=>{ if(!volDrag) volApply(!hoverMode); });
+  // После клика по настройкам (например, смена режима громкости) пересчитываем режим
+  document.addEventListener('click',()=>setTimeout(()=>{ readVolMode(); if(!hoverMode) volApply(true); },0),true);
+
+  // ===== Сохранение и перерисовка =====
+  const _so82=saveOv;
+  saveOv=function(){
+    const r=_so82.apply(this,arguments);
+    paintId();
+    return r;
+  };
+  const _as82=applyStatic;
+  applyStatic=function(){
+    _as82.apply(this,arguments);
+    paintTexts();
+    paintPresets();
+    paintId();
+    readVolMode();
+  };
+
+  // Если настройки перерисовались и блок пропал, создаём его снова
+  const viewEl=document.getElementById('viewSet');
+  if(viewEl){
+    new MutationObserver(()=>{ if(!document.getElementById('sidSec')) buildSec(); }).observe(viewEl,{childList:true});
+  }
+
+  // ===== Запуск =====
+  if(!Array.isArray(ov.presets)) ov.presets=[];
+  let changed=false;
+  ov.presets=ov.presets.map(p=>{
+    if(p && typeof p.id==='string' && p.id.indexOf(PFX)===0) return p;
+    changed=true;
+    return null;
+  });
+  if(changed) saveOv();
+
+  window.__sidBuild=buildSec;
+  buildSec();
+  buildNav();
+  paintPresets();
+  readVolMode();
+  volApply(!hoverMode);
+  setTimeout(()=>{ readVolMode(); volApply(!hoverMode); },400);
+})();
+</script>
+<!-- PATCH-1.8.2 END -->
+<!-- PATCH-1.8.3 START -->
+<script>
+(function(){
+  // Блок идентификатора восстанавливаем при каждом открытии настроек
+  function ensureSid(){
+    if(!document.getElementById('sidSec') && window.__sidBuild) window.__sidBuild();
+    const sec=document.getElementById('sidSec');
+    if(sec){ sec.hidden=false; sec.style.display='block'; }
+  }
+  const _sv83=setView;
+  setView=function(v){
+    const r=_sv83.apply(this,arguments);
+    if(v==='set') ensureSid();
+    return r;
+  };
+  ensureSid();
+})();
+</script>
+<!-- PATCH-1.8.3 END -->
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

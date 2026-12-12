@@ -30,6 +30,7 @@ public sealed class MainForm : Form
     readonly List<Source> _sources = new();
     readonly Dictionary<string, string> _colors = new();
     readonly Dictionary<string, string> _audio = new();
+    MiniPlayer? _mini;
     static readonly object _scanLock = new();
     string _lang = "ru";
     bool _fullscreen;
@@ -37,7 +38,7 @@ public sealed class MainForm : Form
     FormWindowState _prevState = FormWindowState.Normal;
     Rectangle _prevBounds;
 
-        static string NormLang(string s) => s == "es" ? "es" : s == "en" ? "en" : s == "fr" ? "fr" : s == "de" ? "de" : "ru";
+        static string NormLang(string s) => s == "es" ? "es" : s == "en" ? "en" : s == "fr" ? "fr" : s == "de" ? "de" : s == "it" ? "it" : "ru";
 
     static readonly Dictionary<string, Dictionary<string, string>> Dialogs = new()
     {
@@ -52,6 +53,11 @@ public sealed class MainForm : Form
             ["Choose a music folder"] = "Musikordner auswählen",
             ["Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|All files|*.*"] = "Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|Alle Dateien|*.*",
             ["Images|*.jpg;*.jpeg;*.png;*.bmp"] = "Bilder|*.jpg;*.jpeg;*.png;*.bmp",
+        },        ["it"] = new()
+        {
+            ["Choose a music folder"] = "Scegli una cartella di musica",
+            ["Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|All files|*.*"] = "Audio|*.mp3;*.flac;*.wav;*.ogg;*.opus;*.m4a;*.aac|Tutti i file|*.*",
+            ["Images|*.jpg;*.jpeg;*.png;*.bmp"] = "Immagini|*.jpg;*.jpeg;*.png;*.bmp",
         },        ["fr"] = new()
         {
             ["Choose a music folder"] = "Choisissez un dossier de musique",
@@ -397,6 +403,10 @@ public sealed class MainForm : Form
                 Scan();
                 break;
             case "peaks": GetPeaks(Str(root, "path")); break;
+            case "openMini": ToggleMini(); break;
+            case "miniState": _mini?.Push(root.GetRawText()); break;
+            case "ensureFull": if (root.TryGetProperty("on", out var onProp) && onProp.GetBoolean() && FormBorderStyle != FormBorderStyle.None) ToggleFullscreen(); break;
+            case "titleTheme": TitleBar.Apply(Handle, root.TryGetProperty("theme", out var thProp) ? (thProp.GetString() ?? "dark") : "dark"); break;
             case "toggleFullscreen": ToggleFullscreen(); break;
             case "exitApp": BeginInvoke(new Action(Close)); break;
             case "openUrl": OpenUrl(Str(root, "url")); break;
@@ -482,6 +492,23 @@ public sealed class MainForm : Form
         if (!url.StartsWith("https://swipr.framer.media", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https://github.com/SWIPER4IK/swifig", StringComparison.OrdinalIgnoreCase)) return;
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
     }
+    void ToggleMini()
+    {
+        if (_mini == null)
+        {
+            _mini = new MiniPlayer(
+                _web.CoreWebView2.Environment,
+                ExtractWeb(),
+                CoversDir,
+                raw => _web.CoreWebView2.PostWebMessageAsJson(raw),
+                () => BeginInvoke(new Action(() =>
+                {
+                    if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                    Activate();
+                })));
+        }
+        if (_mini.Visible) _mini.Hide(); else _mini.Show();
+    }
     void ToggleFullscreen()
     {
         if (!_fullscreen)
@@ -562,6 +589,9 @@ internal static class Waveform
         return peaks;
     }
 }
+
+
+
 
 
 

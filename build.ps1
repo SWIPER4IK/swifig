@@ -20,4 +20,3 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 Copy-Item (Join-Path $full 'SWIFIG.exe') (Join-Path $Out "SWIFIG-$ver.exe") -Force
 Copy-Item (Join-Path $lite 'SWIFIG.exe') (Join-Path $Out "SWIFIG-$ver-lite.exe") -Force
 Write-Host "Готово: $Out"
-
