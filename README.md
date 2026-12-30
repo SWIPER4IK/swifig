@@ -1,7 +1,5 @@
-[README.md](https://github.com/user-attachments/files/37014239/README.md)
 <img width="512" height="512" alt="SWIFIG_Logo" src="https://github.com/user-attachments/assets/1cd334a8-06bb-48a6-8868-f6485b4a410a" />
 
-[Uploading README.md…]()
 # SWIFIG
 
 **Your music. Your rules. Your colors.**
