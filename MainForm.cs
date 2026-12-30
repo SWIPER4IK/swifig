@@ -82,6 +82,7 @@ public sealed class MainForm : Form
         BackColor = Color.FromArgb(10, 10, 12);
         Controls.Add(_web);
         Load += async (_, _) => await InitAsync();
+        FormClosing += (_, _) => ShutdownWeb();
     }
 
     async Task InitAsync()
@@ -341,7 +342,7 @@ public sealed class MainForm : Form
 
     // ---------- Связь со страницей ----------
     void Post(object message) =>
-        _web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(message, JsonOpts));
+        PostRaw(JsonSerializer.Serialize(message, JsonOpts));
 
     void Scan()
     {
@@ -407,6 +408,10 @@ public sealed class MainForm : Form
             case "miniState": _mini?.Push(root.GetRawText()); break;
             case "ensureFull": if (root.TryGetProperty("on", out var onProp) && onProp.GetBoolean() && FormBorderStyle != FormBorderStyle.None) ToggleFullscreen(); break;
             case "titleTheme": TitleBar.Apply(Handle, root.TryGetProperty("theme", out var thProp) ? (thProp.GetString() ?? "dark") : "dark"); break;
+            case "getLyrics": GetLyrics(root.GetProperty("path").GetString() ?? ""); break;
+            case "checkUpdate": CheckUpdate(); break;
+            case "diagLog": DiagLog(root.GetProperty("text").GetString() ?? ""); break;
+            case "getLibCache": { var __lp = Path.Combine(DataDir, "library.json"); if (File.Exists(__lp)) _web.CoreWebView2.PostWebMessageAsJson(File.ReadAllText(__lp)); break; }
             case "toggleFullscreen": ToggleFullscreen(); break;
             case "exitApp": BeginInvoke(new Action(Close)); break;
             case "openUrl": OpenUrl(Str(root, "url")); break;
@@ -474,6 +479,60 @@ public sealed class MainForm : Form
             File.WriteAllBytes(file, outBytes);
         }
         return peaks;
+    }
+    // Текст песни из тегов файла
+    void GetLyrics(string path)
+    {
+        Task.Run(() =>
+        {
+            string text = "";
+            try
+            {
+                using var f = TagLib.File.Create(path);
+                text = f.Tag.Lyrics ?? "";
+            }
+            catch { }
+            var msg = new { type = "lyrics", path, text };
+            BeginInvoke(new Action(() => Post(msg)));
+        });
+    }
+    // Последний релиз на GitHub: тег и ссылка на страницу релиза
+    async void CheckUpdate()
+    {
+        string? tag = null;
+        string? url = null;
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("SWIFIG");
+            http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            var body = await http.GetStringAsync("https://api.github.com/repos/SWIPER4IK/swifig/releases?per_page=5");
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            foreach (var rel in doc.RootElement.EnumerateArray())
+            {
+                if (rel.TryGetProperty("draft", out var dr) && dr.GetBoolean()) continue;
+                tag = rel.GetProperty("tag_name").GetString();
+                url = rel.GetProperty("html_url").GetString();
+                break;
+            }
+        }
+        catch { }
+        Post(new { type = "updateInfo", tag, url });
+    }
+    // Журнал этапов запуска: %APPDATA%\SWIFIG\startup.log
+    void DiagLog(string text) { }
+    // Отправляет JSON в страницу; библиотеку дополнительно сохраняет в library.json
+    void PostRaw(string json)
+    {
+        _web.CoreWebView2.PostWebMessageAsJson(json);
+        if (json.Contains("\"type\":\"library\"")) { try { File.WriteAllText(Path.Combine(DataDir, "library.json"), json); } catch { } }
+    }
+    // Освобождает WebView2 при закрытии, чтобы процессы не держали папку профиля
+    void ShutdownWeb()
+    {
+        try { _mini?.Dispose(); } catch { }
+        try { _web.Dispose(); } catch { }
+        
     }
     void GetPeaks(string path)
     {
@@ -589,6 +648,18 @@ internal static class Waveform
         return peaks;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -437,7 +437,7 @@ function buildAll(){
   }
   S.albums=[...map.values()];
 }
-const albumByKey=key=>S.albums.find(a=>a.key===key);
+const albumByKey=key=>(S.plAlbum&&S.plAlbum.key===key)?S.plAlbum:S.albums.find(a=>a.key===key);
 const curAlbum=()=>albumByKey(S.openKey);
 const nowPlaying=()=>{const al=albumByKey(S.playKey);return al&&al.tracks[S.idx]?{al,t:al.tracks[S.idx]}:null;};
 function setAlbumField(field,val){
@@ -620,10 +620,16 @@ function seededPeaks(key){
 function loadPeaks(t){
   if(peakCache.has(t.path)) return Promise.resolve(peakCache.get(t.path));
   return new Promise(res=>{
-    const done=p=>{peakCache.set(t.path,p);pendingPeaks.delete(t.path);res(p);};
+    const done=p=>{
+      peakCache.set(t.path,p);
+      pendingPeaks.delete(t.path);
+      res(p);
+      if(S.curPath===t.path){ S.peaks=p; drawWave(); }
+      if(window.__npPeaksDone) window.__npPeaksDone(t.path,p);
+    };
     pendingPeaks.set(t.path,done);
     post({type:'peaks',path:t.path});
-    setTimeout(()=>{if(pendingPeaks.has(t.path)) done(seededPeaks(t.path));},2500);
+    setTimeout(()=>{ if(pendingPeaks.has(t.path)) res(seededPeaks(t.path)); },15000);
   });
 }
 async function playTrack(al,i){
@@ -771,7 +777,7 @@ function updateTime(){
   drawWave();
 }
 function frame(){
-  if(!audio.paused) S.phase+=0.06;
+  if(!audio.paused) S.phase+=0.06*(window.__waveSpeed||1);
   updateTime();
   raf=audio.paused?0:requestAnimationFrame(frame);
 }
@@ -912,7 +918,7 @@ chrome.webview.addEventListener('message',e=>{
     const o=(ov.albums[m.key]||={});
     o.cover=m.url;
     o.color=m.color;
-    saveOv(); buildAll(); refresh();
+    saveOv(); window.__rebuild();
   } else if(m.type==='peaks'){
     const cb=pendingPeaks.get(m.path);
     if(cb) cb(m.peaks||seededPeaks(m.path));
@@ -1039,8 +1045,8 @@ paintSide();
 </style>
 <script>
 ICON.info='<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/>';
-Object.assign(DICT.ru,{about:'О проекте',aboutText:'SWIFIG — начинающий бесплатный проект локального аудиоплеера, который стремится дать множество возможностей.',aboutBy:'Проект сделан SWIPR (SWIPER4IK).',aboutVer:'Актуальная версия - 0.0.0.5',aboutSiteLabel:'Основной сайт',aboutSite:'swipr.framer.media'});
-Object.assign(DICT.en,{about:'About',aboutText:'SWIFIG is a beginner, free local audio player project that aims to offer many features.',aboutBy:'The project was made by SWIPR (SWIPER4IK).',aboutVer:'Current version - 0.0.0.5',aboutSiteLabel:'Main site',aboutSite:'swipr.framer.media'});
+Object.assign(DICT.ru,{about:'О проекте',aboutText:'SWIFIG — начинающий бесплатный проект локального аудиоплеера, который стремится дать множество возможностей.',aboutBy:'Проект сделан SWIPR (SWIPER4IK).',aboutVer:'Актуальная версия - 0.0.0.6',aboutSiteLabel:'Основной сайт',aboutSite:'swipr.framer.media'});
+Object.assign(DICT.en,{about:'About',aboutText:'SWIFIG is a beginner, free local audio player project that aims to offer many features.',aboutBy:'The project was made by SWIPR (SWIPER4IK).',aboutVer:'Current version - 0.0.0.6',aboutSiteLabel:'Main site',aboutSite:'swipr.framer.media'});
 
 if(ov.font==='mojangles'){ov.font='system';saveOv();setFont('system');}
 
@@ -1252,7 +1258,7 @@ play:'Reproducir',nothing:'No hay nada reproduciéndose',chooseAlbum:'Elige un �
 language:'Idioma',theme:'Tema',themeDark:'Oscuro',themeLight:'Claro',themeBlack:'Negro',accent:'Color de acento',progStyle:'Estilo de la barra de progreso',styleBars:'Barras',styleWave:'Onda',styleLine:'Línea recta',marker:'Marcador de reproducción',mLine:'Línea',mDot:'Punto',mSquare:'Cuadrado',mTri:'Triángulo',mDiamond:'Rombo',mNone:'Transparente',
 brandTitle:'Logotipo y nombre',brandBoth:'Ambos',brandLogo:'Solo logotipo',brandName:'Solo nombre',brandNone:'Ocultar todo',font:'Fuente',fontSystem:'Del sistema',fontMissing:'Archivo de fuente no encontrado en la aplicación. Colócalo en web\\fonts y vuelve a compilar el exe.',
 libFolders:'Carpetas de la biblioteca',noFolders:'Todavía no hay carpetas',remove:'Quitar',clearLib:'Vaciar biblioteca',clearConfirm:'¿Vaciar la biblioteca? Los archivos del disco no se borrarán.',
-about:'Acerca de',aboutText:'SWIFIG es un proyecto principiante, gratuito y local de reproductor de música que pretende ofrecer muchas funciones.',aboutBy:'Proyecto creado por SWIPR (SWIPER4IK).',aboutVer:'Versión actual - 0.0.0.5',aboutSiteLabel:'Sitio principal',aboutSite:'swipr.framer.media',
+about:'Acerca de',aboutText:'SWIFIG es un proyecto principiante, gratuito y local de reproductor de música que pretende ofrecer muchas funciones.',aboutBy:'Proyecto creado por SWIPR (SWIPER4IK).',aboutVer:'Versión actual - 0.0.0.6',aboutSiteLabel:'Sitio principal',aboutSite:'swipr.framer.media',
 sideShow:'Mostrar información',sideHide:'Ocultar información',volTitle:'Volumen',volAlways:'Siempre',volHover:'Al pasar el cursor',volDirTitle:'Barra de volumen',volH:'Horizontal',volV:'Vertical',
 appearance:'Apariencia',sideTitle:'Barra lateral',sideLeft:'Izquierda',sideRight:'Derecha',manageTitle:'Pestaña «Gestionar» en la página del álbum',manageOn:'Mostrar',manageOff:'Oculta',
 corners:'Esquinas',cornersRound:'Redondeadas',cornersSquare:'Cuadradas',
@@ -1508,6 +1514,7 @@ paintNowTime();
 
   let npPeaks=null;
   let npPeaksFor=null;
+  window.__npPeaksDone=(path,p)=>{ if(npPeaksFor===path){ npPeaks=p; drawNowBar(); } };
   async function ensurePeaks(){
     const np_=nowPlaying();
     if(!np_) return;
@@ -1534,7 +1541,7 @@ paintNowTime();
     const mk=cssv('--marker')||'#ffffff';
     const frac=audio.duration?audio.currentTime/audio.duration:0;
     const px=Math.max(7,Math.min(w-7,frac*w));
-    const peaks=npPeaks||Array(160).fill(0.3);
+    const peaks=npPeaks||(npPeaksFor?seededPeaks(npPeaksFor):Array(160).fill(0.3));
     const n=peaks.length, mid=h/2;
     const style=ov.bar||'bars';
     const m=ov.marker||'line';
@@ -2474,7 +2481,7 @@ drawWave();
     else grid.insertBefore(drag.slot,target.card.nextElementSibling);
   }
   function saveOrder(scope,grid){
-    const keys=[...grid.querySelectorAll(':scope > .album')].map(c=>c.dataset.fkey||c.dataset.key).filter(Boolean);
+    const keys=[...grid.querySelectorAll(':scope > .album')].map(c=>c.dataset.fkey||c.dataset.key||c.dataset.plid).filter(Boolean);
     ov.customOrder[scope]=keys;
     ov.sort='custom';
     saveOv();
@@ -2554,7 +2561,6 @@ drawWave();
   },true);
 
   applyStatic();
-  refresh();
 })();
 </script>
 <!-- PATCH-1.3.8 END -->
@@ -2609,11 +2615,11 @@ drawWave();
   }
   function gSort(items,scope){
     const mode=ov.sort||'artist';
-    const nm=it=>it.kind==='folder'?it.name:it.title;
+    const nm=it=>it.kind==='album'?it.title:it.name;
     if(mode==='custom'){
       const order=(ov.customOrder&&ov.customOrder[scope])||[];
       const pos=new Map(order.map((k,i)=>[k,i]));
-      const key=it=>it.kind==='folder'?it.id:it.key;
+      const key=it=>it.kind==='album'?it.key:it.id;
       return items.slice().sort((a,b)=>{
         const pa=pos.has(key(a))?pos.get(key(a)):1e9;
         const pb=pos.has(key(b))?pos.get(key(b)):1e9;
@@ -2622,8 +2628,8 @@ drawWave();
       });
     }
     const tr=it=>it.kind==='folder'?gFdAlbums(it).reduce((s,a)=>s+a.tracks.length,0):it.tracks.length;
-    const added=it=>it.kind==='folder'?(it.addedAt||0):((ov.addedAt||{})[it.key]||0);
-    const art=it=>it.kind==='folder'?'':(it.dartist||'');
+    const added=it=>it.kind==='album'?((ov.addedAt||{})[it.key]||0):(it.addedAt||0);
+    const art=it=>it.kind==='album'?(it.dartist||''):'';
     return items.slice().sort((a,b)=>{
       if(mode==='added') return added(b)-added(a)||nm(a).localeCompare(nm(b),LANG);
       if(mode==='tracks') return tr(b)-tr(a)||nm(a).localeCompare(nm(b),LANG);
@@ -2657,9 +2663,10 @@ drawWave();
       .filter(a=>!hidden.has(a.key))
       .map(a=>Object.assign({kind:'album'},a))
       .filter(a=>!q||(a.title+' '+a.dartist).toLowerCase().includes(q));
-    const items=gSort([...folders,...albums],'lib');
+    const plItems=window.__plItems?window.__plItems(q):[];
+    const items=gSort([...folders,...albums,...plItems],'lib');
     $('#grid').className='grid'+(ov.layout==='list'?' list':'');
-    $('#grid').innerHTML=items.map(it=>it.kind==='folder'?gFolderCard(it):gAlbumCard(it)).join('');
+    $('#grid').innerHTML=items.map(it=>it.kind==='playlist'?window.__plCard(it.id):it.kind==='folder'?gFolderCard(it):gAlbumCard(it)).join('');
     let stat=S.albums.length?`${cnt(S.albums.length,'album')} · ${cnt(S.tracks.length,'track')}`:T('emptyNone');
     if((ov.folders||[]).length) stat+=' · '+gWord(ov.folders.length);
     $('#stat').textContent=stat;
@@ -2765,7 +2772,7 @@ body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none!important}
   let lastDrag=0;
 
   const cardsOf=grid=>[...grid.querySelectorAll(':scope > .album')];
-  const keyOf=card=>card.dataset.fkey||card.dataset.key;
+  const keyOf=card=>card.dataset.fkey||card.dataset.key||card.dataset.plid;
   const scopeOf=grid=>grid.id==='fdGrid'?'f:'+S.openFolderId:'lib';
 
   function toast(msg){
@@ -3028,9 +3035,9 @@ renderSettings();
 @font-face{font-family:'Fira Sans';src:url('fonts/FiraSans-Regular.ttf') format('truetype');font-display:swap}
 </style>
 <script>
-Object.assign(DICT.ru,{aboutVer:'Актуальная версия - 0.0.0.5'});
-Object.assign(DICT.en,{aboutVer:'Current version - 0.0.0.5'});
-Object.assign(DICT.es,{aboutVer:'Versión actual - 0.0.0.5'});
+Object.assign(DICT.ru,{aboutVer:'Актуальная версия - 0.0.0.6'});
+Object.assign(DICT.en,{aboutVer:'Current version - 0.0.0.6'});
+Object.assign(DICT.es,{aboutVer:'Versión actual - 0.0.0.6'});
 
 DICT.fr=Object.assign({},DICT.en,{
 library:'Bibliothèque',settings:'Paramètres',addFolder:'Ajouter un dossier',addFiles:'Ajouter des fichiers',listen:'Écouter',manage:'Gérer',back:'Retour',hideMenu:'Masquer le menu',search:'Rechercher',sortArtist:'Artiste',sortTitle:'Titre',gridView:'Grille',listView:'Liste',colsTitle:'Albums par ligne',
@@ -3039,7 +3046,7 @@ play:'Lecture',nothing:'Rien en cours de lecture',chooseAlbum:'Choisissez un alb
 language:'Langue',theme:'Thème',themeDark:'Sombre',themeLight:'Clair',themeBlack:'Noir',accent:'Couleur d’accent',progStyle:'Style de la barre de progression',styleBars:'Barres',styleWave:'Onde',styleLine:'Ligne droite',marker:'Repère de lecture',mLine:'Ligne',mDot:'Point',mSquare:'Carré',mTri:'Triangle',mDiamond:'Losange',mNone:'Transparent',
 brandTitle:'Logo et nom',brandBoth:'Les deux',brandLogo:'Logo seul',brandName:'Nom seul',brandNone:'Tout masquer',font:'Police',fontSystem:'Système',fontMissing:'Fichier de police introuvable. Placez-le dans le dossier fonts à côté de index.html et redémarrez l’application.',
 libFolders:'Dossiers de la bibliothèque',noFolders:'Aucun dossier pour l’instant',remove:'Retirer',clearLib:'Vider la bibliothèque',clearConfirm:'Vider la bibliothèque ? Les fichiers du disque ne seront pas supprimés.',
-about:'À propos',aboutText:'SWIFIG est un lecteur audio local gratuit, un projet débutant qui vise à offrir de nombreuses fonctions.',aboutBy:'Projet réalisé par SWIPR (SWIPER4IK).',aboutVer:'Version actuelle - 0.0.0.5',aboutSiteLabel:'Site principal',aboutSite:'swipr.framer.media',
+about:'À propos',aboutText:'SWIFIG est un lecteur audio local gratuit, un projet débutant qui vise à offrir de nombreuses fonctions.',aboutBy:'Projet réalisé par SWIPR (SWIPER4IK).',aboutVer:'Version actuelle - 0.0.0.6',aboutSiteLabel:'Site principal',aboutSite:'swipr.framer.media',
 sideShow:'Afficher les infos',sideHide:'Masquer les infos',volTitle:'Volume',volAlways:'Toujours',volHover:'Au survol',volDirTitle:'Barre de volume',volH:'Horizontale',volV:'Verticale',
 appearance:'Apparence',sideTitle:'Barre latérale',sideLeft:'Gauche',sideRight:'Droite',manageTitle:'Onglet « Gérer » sur la page de l’album',manageOn:'Afficher',manageOff:'Masqué',corners:'Angles',cornersRound:'Arrondis',cornersSquare:'Carrés',
 npNow:'En cours de lecture',npClose:'Réduire',npShade:'Dégradé en bas',npShadeOn:'Activé',npShadeOff:'Désactivé',npBgTitle:'Fond de la page « En cours de lecture »',npBgColor:'Couleurs de l’album',npBgBlur:'Pochette floutée',
@@ -3713,7 +3720,7 @@ body.no-cov-glow .cov-card::after{display:none!important}
       if(!b2) return;
       const act=b2.dataset.tact;
       hideCtx();
-      if(act==='move') openPick(T('pickTitle'),null,(k,id)=>moveTrack(path,k,id));
+      if(act==='move'){ window.__movePath=path; openPick(T('pickTitle'),null,(k,id)=>moveTrack(path,k,id)); }
       if(act==='back') returnTrack(path);
       if(act==='remove'){
         if(!confirm(T('trkRemoveConfirm'))) return;
@@ -3915,7 +3922,7 @@ play:'Abspielen',nothing:'Nichts wird abgespielt',chooseAlbum:'Wähle ein Album'
 language:'Sprache',theme:'Design',themeDark:'Dunkel',themeLight:'Hell',themeBlack:'Schwarz',accent:'Akzentfarbe',progStyle:'Stil der Fortschrittsleiste',styleBars:'Balken',styleWave:'Welle',styleLine:'Gerade Linie',marker:'Wiedergabe-Markierung',mLine:'Linie',mDot:'Punkt',mSquare:'Quadrat',mTri:'Dreieck',mDiamond:'Raute',mNone:'Transparent',
 brandTitle:'Logo und Name',brandBoth:'Beides',brandLogo:'Nur Logo',brandName:'Nur Name',brandNone:'Alles ausblenden',font:'Schrift',fontSystem:'System',fontMissing:'Schriftdatei nicht gefunden. Lege sie in den Ordner fonts neben index.html und starte die App neu.',
 libFolders:'Bibliotheksordner',noFolders:'Noch keine Ordner',remove:'Entfernen',clearLib:'Bibliothek leeren',clearConfirm:'Bibliothek leeren? Dateien auf der Festplatte werden nicht gelöscht.',
-about:'Über',aboutText:'SWIFIG ist ein kostenloser, lokaler Audioplayer, ein Anfängerprojekt mit dem Ziel, viele Funktionen zu bieten.',aboutBy:'Projekt von SWIPR (SWIPER4IK).',aboutVer:'Aktuelle Version - 0.0.0.5',aboutSiteLabel:'Hauptseite',aboutSite:'swipr.framer.media',
+about:'Über',aboutText:'SWIFIG ist ein kostenloser, lokaler Audioplayer, ein Anfängerprojekt mit dem Ziel, viele Funktionen zu bieten.',aboutBy:'Projekt von SWIPR (SWIPER4IK).',aboutVer:'Aktuelle Version - 0.0.0.6',aboutSiteLabel:'Hauptseite',aboutSite:'swipr.framer.media',
 sideShow:'Infos anzeigen',sideHide:'Infos ausblenden',volTitle:'Lautstärke',volAlways:'Immer',volHover:'Beim Überfahren',volDirTitle:'Lautstärkeregler',volH:'Horizontal',volV:'Vertikal',
 appearance:'Darstellung',sideTitle:'Seitenleiste',sideLeft:'Links',sideRight:'Rechts',manageTitle:'Tab „Verwalten“ auf der Albumseite',manageOn:'Anzeigen',manageOff:'Ausgeblendet',corners:'Ecken',cornersRound:'Abgerundet',cornersSquare:'Eckig',
 npNow:'Läuft gerade',npClose:'Schließen',npShade:'Abdunkelung unten',npShadeOn:'An',npShadeOff:'Aus',npBgTitle:'Hintergrund der Seite „Läuft gerade“',npBgColor:'Albumfarben',npBgBlur:'Verwaschenes Cover',
@@ -3934,7 +3941,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
   Object.assign(DICT.fr,{kindPlaylist:'Playlist'});
   Object.assign(DICT.ru,{kindPlaylist:'Плейлист'});
 
-  DICT.de.aboutVer='Aktuelle Version - 0.0.0.5';
+  DICT.de.aboutVer='Aktuelle Version - 0.0.0.6';
   DICT.de.covGlowTitle='Leuchten beim Überfahren des 3D-Covers';
 
   // Язык в списке выбора и в селекте
@@ -4535,7 +4542,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
 <!-- PATCH-1.6.2 START -->
 <script>
 (function(){
-  const LANG_OK=['ru','en','es','fr','de','it'];
+  const LANG_OK=['ru','en','es','fr','de','it','be','uk','ar','vi'];
 
   Object.assign(DICT.ru,{sysLang:'Из системы'});
   Object.assign(DICT.en,{sysLang:'System'});
@@ -4877,7 +4884,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
     empty:'Aggiungi una cartella di musica o dei file singoli.',emptyFolder:'Aggiungi cartella',emptyFiles:'Aggiungi file',emptyNone:'Vuota',cover:'Copertina',coverHint:'Clicca per aprire la copertina',color:'Colore',hexPlaceholder:'#RRGGBB',tracks:'Tracce',album:'Album',nameEdit:'Nome (clicca per modificare)',duration:'Durata',format:'Formato',size:'Dimensione',mb:'MB',
     play:'Riproduci',nothing:'Nessuna riproduzione',chooseAlbum:'Scegli un album',unknownArtist:'Artista sconosciuto',back10:'Indietro di 10 secondi',prev:'Precedente',next:'Successivo',repeat:'Ripeti album',playPause:'Riproduci o pausa',mute:'Silenzia',unmute:'Riattiva audio',fullscreen:'Schermo intero (F11)',exitFull:'Esci da schermo intero (Esc)',
     language:'Lingua',theme:'Tema',themeDark:'Scuro',themeLight:'Chiaro',themeBlack:'Nero',accent:'Colore di accento',font:'Carattere',fontSystem:'Di sistema',libFolders:'Cartelle della libreria',noFolders:'Nessuna cartella',remove:'Rimuovi',clearLib:'Svuota libreria',clearConfirm:'Svuotare la libreria? I file sul disco non verranno eliminati.',
-    about:'Info',aboutText:'SWIFIG è un lettore audio locale gratuito, un progetto per principianti che punta a offrire molte funzioni.',aboutBy:'Progetto realizzato da SWIPR (SWIPER4IK).',aboutVer:'Versione attuale - 0.0.0.5',aboutSiteLabel:'Sito principale',
+    about:'Info',aboutText:'SWIFIG è un lettore audio locale gratuito, un progetto per principianti che punta a offrire molte funzioni.',aboutBy:'Progetto realizzato da SWIPR (SWIPER4IK).',aboutVer:'Versione attuale - 0.0.0.6',aboutSiteLabel:'Sito principale',
     npNow:'In riproduzione',npClose:'Chiudi',sortAdded:'Aggiunti di recente',sortTracks:'Più tracce',sortCustom:'Ordine personalizzato',dragHint:'Trascina album e cartelle per impostare il tuo ordine',dndSaved:'Ordine salvato',
     folder:'Cartella',fdAddAlbum:'Aggiungi album',fdDelete:'Elimina cartella',fdCreate:'Crea',fdCancel:'Annulla',fdDone:'Fatto',coverSetOther:'Scegli un’altra copertina',coverCancel:'Annulla',
     kindTitle:'Tipo di pubblicazione',kindAlbum:'Album',kindMixtape:'Mixtape',kindSingle:'Singolo',kindEp:'EP',kindCompilation:'Compilation',kindOst:'OST',kindPlaylist:'Playlist',kindCancel:'Annulla',
@@ -5339,39 +5346,6 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
 })();
 </script>
 <!-- PATCH-1.7.7 END -->
-<!-- PATCH-1.7.9 START -->
-<script>
-(function(){
-  const KEY='swifig.libcache';
-  const ch=window.chrome&&window.chrome.webview;
-  if(!ch || typeof ch.dispatchEvent!=='function') return;
-
-  // Запоминаем последнюю большую передачу библиотеки от C#
-  ch.addEventListener('message',e=>{
-    if(e.__replay) return;
-    const d=e.data;
-    if(!d||typeof d!=='object') return;
-    let raw='';
-    try{ raw=JSON.stringify(d); }catch(err){ return; }
-    if(raw.length<20000) return;
-    try{ localStorage.setItem(KEY,raw); }catch(err){}
-  });
-
-  // При запуске сразу отдаём интерфейсу сохранённую библиотеку
-  let saved=null;
-  try{ saved=localStorage.getItem(KEY); }catch(err){}
-  if(saved){
-    setTimeout(()=>{
-      try{
-        const ev=new MessageEvent('message',{data:JSON.parse(saved)});
-        ev.__replay=true;
-        ch.dispatchEvent(ev);
-      }catch(err){}
-    },0);
-  }
-})();
-</script>
-<!-- PATCH-1.7.9 END -->
 <!-- PATCH-1.8.2 START -->
 <style>
 #presetNav:not(:empty){margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
@@ -5387,133 +5361,128 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
 <script>
 (function(){
   const L={
-    ru:{h:'Идентификатор настроек',hint:'Короткий код, до 50 символов. Меняется при каждом изменении настроек. Цвета и альбомы в него не входят. Вставьте чужой код и нажмите «Применить».',apply:'Применить',copy:'Скопировать',save:'Сохранить как сборку',copied:'Код скопирован',bad:'Неверный код',ok:'Настройки применены',ask:'Название сборки',full:'Все 9 сборок заняты. Удалите одну.',saved:'Сборка сохранена',delAsk:'Удалить эту сборку?',tip:'Клик — применить, правый клик — удалить'},
-    en:{h:'Settings ID',hint:'A short code of up to 50 characters. It changes with every settings change. Colours and albums are not included. Paste someone else’s code and press “Apply”.',apply:'Apply',copy:'Copy',save:'Save as build',copied:'Code copied',bad:'Invalid code',ok:'Settings applied',ask:'Build name',full:'All 9 builds are taken. Delete one.',saved:'Build saved',delAsk:'Delete this build?',tip:'Click to apply, right-click to delete'},
-    es:{h:'Identificador de ajustes',hint:'Código corto, hasta 50 caracteres. Cambia con cada ajuste. Los colores y los álbumes no se incluyen. Pegue un código y pulse «Aplicar».',apply:'Aplicar',copy:'Copiar',save:'Guardar como compilación',copied:'Código copiado',bad:'Código no válido',ok:'Ajustes aplicados',ask:'Nombre de la compilación',full:'Las 9 compilaciones están ocupadas. Borre una.',saved:'Compilación guardada',delAsk:'¿Borrar esta compilación?',tip:'Clic para aplicar, clic derecho para borrar'},
-    fr:{h:'Identifiant des paramètres',hint:'Code court, jusqu’à 50 caractères. Il change à chaque modification. Les couleurs et les albums ne sont pas inclus. Collez un code et cliquez sur « Appliquer ».',apply:'Appliquer',copy:'Copier',save:'Enregistrer comme build',copied:'Code copié',bad:'Code invalide',ok:'Paramètres appliqués',ask:'Nom du build',full:'Les 9 builds sont pris. Supprimez-en un.',saved:'Build enregistré',delAsk:'Supprimer ce build ?',tip:'Clic pour appliquer, clic droit pour supprimer'},
-    de:{h:'Einstellungs-ID',hint:'Kurzer Code, bis zu 50 Zeichen. Er ändert sich bei jeder Einstellung. Farben und Alben sind nicht enthalten. Code einfügen und „Übernehmen“ tippen.',apply:'Übernehmen',copy:'Kopieren',save:'Als Build speichern',copied:'Code kopiert',bad:'Ungültiger Code',ok:'Einstellungen übernommen',ask:'Name des Builds',full:'Alle 9 Builds sind belegt. Lösche einen.',saved:'Build gespeichert',delAsk:'Diesen Build löschen?',tip:'Klicken zum Übernehmen, Rechtsklick zum Löschen'},
-    it:{h:'ID impostazioni',hint:'Codice breve, fino a 50 caratteri. Cambia a ogni modifica. Colori e album non sono inclusi. Incolla un codice e premi «Applica».',apply:'Applica',copy:'Copia',save:'Salva come build',copied:'Codice copiato',bad:'Codice non valido',ok:'Impostazioni applicate',ask:'Nome della build',full:'Tutte le 9 build sono occupate. Eliminane una.',saved:'Build salvata',delAsk:'Eliminare questa build?',tip:'Clic per applicare, clic destro per eliminare'}
+    ru:{h:'Идентификатор настроек',hint:'Короткий код, до 110 символов. Меняется при каждом изменении настроек. Цвета и альбомы в него не входят. Вставьте чужой код и нажмите «Применить».',apply:'Применить',copy:'Скопировать',save:'Сохранить как сборку',copied:'Код скопирован',bad:'Неверный код',ok:'Настройки применены',ask:'Название сборки',full:'Все 9 сборок заняты. Удалите одну.',saved:'Сборка сохранена',delAsk:'Удалить эту сборку?',tip:'Клик — применить, правый клик — удалить'},
+    en:{h:'Settings ID',hint:'A short code of up to 110 characters. It changes with every settings change. Colours and albums are not included. Paste someone else’s code and press “Apply”.',apply:'Apply',copy:'Copy',save:'Save as build',copied:'Code copied',bad:'Invalid code',ok:'Settings applied',ask:'Build name',full:'All 9 builds are taken. Delete one.',saved:'Build saved',delAsk:'Delete this build?',tip:'Click to apply, right-click to delete'},
+    es:{h:'Identificador de ajustes',hint:'Código corto, hasta 110 caracteres. Cambia con cada ajuste. Los colores y los álbumes no se incluyen. Pegue un código y pulse «Aplicar».',apply:'Aplicar',copy:'Copiar',save:'Guardar como compilación',copied:'Código copiado',bad:'Código no válido',ok:'Ajustes aplicados',ask:'Nombre de la compilación',full:'Las 9 compilaciones están ocupadas. Borre una.',saved:'Compilación guardada',delAsk:'¿Borrar esta compilación?',tip:'Clic para aplicar, clic derecho para borrar'},
+    fr:{h:'Identifiant des paramètres',hint:'Code court, jusqu’à 110 caractères. Il change à chaque modification. Les couleurs et les albums ne sont pas inclus. Collez un code et cliquez sur « Appliquer ».',apply:'Appliquer',copy:'Copier',save:'Enregistrer comme build',copied:'Code copié',bad:'Code invalide',ok:'Paramètres appliqués',ask:'Nom du build',full:'Les 9 builds sont pris. Supprimez-en un.',saved:'Build enregistré',delAsk:'Supprimer ce build ?',tip:'Clic pour appliquer, clic droit pour supprimer'},
+    de:{h:'Einstellungs-ID',hint:'Kurzer Code, bis zu 110 Zeichen. Er ändert sich bei jeder Einstellung. Farben und Alben sind nicht enthalten. Code einfügen und „Übernehmen“ tippen.',apply:'Übernehmen',copy:'Kopieren',save:'Als Build speichern',copied:'Code kopiert',bad:'Ungültiger Code',ok:'Einstellungen übernommen',ask:'Name des Builds',full:'Alle 9 Builds sind belegt. Lösche einen.',saved:'Build gespeichert',delAsk:'Diesen Build löschen?',tip:'Klicken zum Übernehmen, Rechtsklick zum Löschen'},
+    it:{h:'ID impostazioni',hint:'Codice breve, fino a 110 caratteri. Cambia a ogni modifica. Colori e album non sono inclusi. Incolla un codice e premi «Applica».',apply:'Applica',copy:'Copia',save:'Salva come build',copied:'Codice copiato',bad:'Codice non valido',ok:'Impostazioni applicate',ask:'Nome della build',full:'Tutte le 9 build sono occupate. Eliminane una.',saved:'Build salvata',delAsk:'Eliminare questa build?',tip:'Clic per applicare, clic destro per eliminare'}
   };
   const TX=()=>L[LANG]||L.en;
-  const PFX='SW2-';
+  const PFX='SW3-';
   const B36=36;
   const EXCL=/accent|colou?r|hex|palette|swatch|album|preset|sid|search|sort/i;
   const HOVER_RE=/наведен|hover|survol|berfahr|passa|pasar|mouse/i;
 
   // ===== Код настроек =====
-  // Не входят в код: цвета, альбомы, поиск, сортировка, пресеты, сам блок ID
-  const SKIP=/accent|colou?r|hex|palette|swatch|album|preset|sid|search|sort|pal/i;
-  const LET={cover:'c',info:'i',ctrl:'k',seek:'s',vol:'v'};
-  const UNLET={c:'cover',i:'info',k:'ctrl',s:'seek',v:'vol'};
+  // Формат: SW3-<настройки по 3 символа>-<раскладка нижней панели>
+  // В каждой тройке: 2 символа — название настройки, 1 — значение. Неизвестное пропускается.
+  const KEYMAP={th:'theme',lg:'lang',fn:'font',br:'bar',mk:'marker',bd:'brand',cn:'corners',sd:'side',vs:'volShow',vd:'volDir',ns:'npshade',nb:'npbg',mg:'manage',cg:'covglow'};
+  const VALMAP={
+    theme:{d:'dark',l:'light',b:'black'},
+    lang:{s:'sys',e:'en',r:'ru',p:'es',g:'de',f:'fr',i:'it'},
+    font:{s:'system',d:'daysone',r:'russo',f:'fira',p:'play'},
+    bar:{b:'bars',w:'wave',l:'line'},
+    marker:{l:'line',o:'dot',q:'square',t:'triangle',m:'diamond',n:'none'},
+    brand:{b:'both',g:'logo',m:'name',x:'none'},
+    corners:{r:'round',q:'square'},
+    side:{l:'left',r:'right'},
+    volShow:{a:'always',h:'hover'},
+    volDir:{h:'h',v:'v'},
+    npshade:{o:'on',f:'off'},
+    npbg:{c:'color',u:'blur'},
+    manage:{s:'on',h:'off'},
+    covglow:{o:'on',f:'off'}
+  };
+  const VALCODE={};
+  Object.keys(VALMAP).forEach(k=>{ VALCODE[k]={}; Object.keys(VALMAP[k]).forEach(c=>{ VALCODE[k][VALMAP[k][c]]=c; }); });
+  const LAYMAP={g:'grid',l:'list'};
+  const PL_LET={cover:'c',info:'i',ctrl:'k',seek:'s',vol:'v'};
+  const PL_UNLET={c:'cover',i:'info',k:'ctrl',s:'seek',v:'vol'};
   const PL_DEF={L:['cover','info'],C:['ctrl','seek'],R:['vol']};
-
-  // Все переключатели: настройки, полноэкранный режим, колонки, вид, нижняя панель
-  function groupsNow(){
-    const m={};
-    const add=(name,val,el)=>{
-      if(val===undefined||val===null||val==='') return;
-      if(SKIP.test(name)) return;
-      const g=m[name]||(m[name]={vals:[],on:null});
-      if(g.vals.indexOf(val)<0) g.vals.push(val);
-      if(el.classList.contains('on')) g.on=val;
-    };
-    document.querySelectorAll('#viewSet [data-k]').forEach(b=>add('k:'+b.dataset.k,b.dataset.v,b));
-    document.querySelectorAll('#viewSet [data-sf]').forEach(b=>add('sf',b.dataset.sf,b));
-    document.querySelectorAll('#setColsPop [data-n]').forEach(b=>add('setCols',b.dataset.n,b));
-    document.querySelectorAll('.colbtn[data-n]').forEach(b=>add('cols',b.dataset.n,b));
-    document.querySelectorAll('[data-layout]').forEach(b=>add('layout',b.dataset.layout,b));
-    return m;
-  }
-  const namesOf=m=>Object.keys(m).sort();
-  const widthOf=g=>g.vals.length>B36?2:1;
-  const pad=(n,w)=>{ let s=n.toString(B36); while(s.length<w) s='0'+s; return s; };
 
   function plCode(){
     const L=ov.plLayout||PL_DEF;
-    return ['L','C','R'].map(z=>(L[z]||[]).map(b=>LET[b]||'').join('')).join('.');
+    return ['L','C','R'].map(z=>(L[z]||[]).map(b=>PL_LET[b]||'').join('')).join('.');
   }
   function plFromCode(s){
-    const parts=s.split('.');
+    const parts=String(s).split('.');
     if(parts.length!==3) throw new Error('bad');
     const out={};
     ['L','C','R'].forEach((z,i)=>{
-      out[z]=[...parts[i]].map(ch=>{ if(!UNLET[ch]) throw new Error('bad'); return UNLET[ch]; });
+      out[z]=[...parts[i]].map(ch=>{ if(!PL_UNLET[ch]) throw new Error('bad'); return PL_UNLET[ch]; });
     });
     const all=[].concat(out.L,out.C,out.R).sort().join(',');
     if(all!==['cover','ctrl','info','seek','vol'].join(',')) throw new Error('bad');
     return out;
   }
 
+  // Читаем текущие значения из окна: видно то, что выбрано
   function encode(){
-    const m=groupsNow();
-    let out='';
-    namesOf(m).forEach(n=>{
-      const g=m[n];
-      out+=pad(Math.max(0,g.vals.indexOf(g.on)),widthOf(g));
+    let body='';
+    Object.keys(KEYMAP).forEach(code=>{
+      const key=KEYMAP[code];
+      const on=document.querySelector('#viewSet [data-k="'+key+'"].on');
+      if(!on) return;
+      const vc=VALCODE[key]&&VALCODE[key][on.dataset.v];
+      if(vc) body+=code+vc;
     });
-    return PFX+out+'-'+plCode();
+    const sf=document.querySelector('#viewSet [data-sf].on');
+    if(sf) body+='sf'+(sf.dataset.sf==='on'?'y':'n');
+    const sc=document.querySelector('#setColsPop button.on');
+    if(sc && sc.dataset.n) body+='sc'+sc.dataset.n;
+    const lc=document.querySelector('.colbtn.on');
+    if(lc && lc.dataset.n) body+='lc'+(lc.dataset.n==='10'?'a':lc.dataset.n);
+    const ly=document.querySelector('[data-layout].on');
+    if(ly) body+='ly'+(ly.dataset.layout==='grid'?'g':'l');
+    return PFX+body+'-'+plCode();
   }
 
-  function decode(code){
+  function findBtn(c,v){
+    if(KEYMAP[c]){
+      const key=KEYMAP[c];
+      const val=VALMAP[key]&&VALMAP[key][v];
+      return val?document.querySelector('#viewSet [data-k="'+key+'"][data-v="'+val+'"]'):null;
+    }
+    if(c==='sf'){
+      const val=v==='y'?'on':(v==='n'?'off':null);
+      return val?document.querySelector('#viewSet [data-sf="'+val+'"]'):null;
+    }
+    if(c==='sc'){ return /^[1-3]$/.test(v)?document.querySelector('#setColsPop [data-n="'+v+'"]'):null; }
+    if(c==='lc'){
+      const n=v==='a'?'10':(/^[1-9]$/.test(v)?v:null);
+      return n?document.querySelector('.colbtn[data-n="'+n+'"]'):null;
+    }
+    if(c==='ly'){
+      const val=LAYMAP[v];
+      return val?document.querySelector('[data-layout="'+val+'"]'):null;
+    }
+    return null;
+  }
+
+  // Применяем код теми же кнопками, что и ручной выбор
+  function applyCode(code){
     const s=String(code||'').trim();
     if(s.indexOf(PFX)!==0) throw new Error('bad');
     const rest=s.slice(PFX.length);
-    const dash=rest.indexOf('-');
-    if(dash<0) throw new Error('bad');
-    const body=rest.slice(0,dash).toLowerCase();
-    const pl=plFromCode(rest.slice(dash+1));
-    const m=groupsNow();
-    let pos=0;
+    const di=rest.indexOf('-');
+    const body=di<0?rest:rest.slice(0,di);
+    const pl=di<0?null:rest.slice(di+1);
     const plan=[];
-    for(const n of namesOf(m)){
-      const g=m[n];
-      const w=widthOf(g);
-      const part=body.substr(pos,w);
-      pos+=w;
-      if(part.length!==w) throw new Error('bad');
-      const idx=parseInt(part,B36);
-      if(isNaN(idx)||idx>=g.vals.length) throw new Error('bad');
-      plan.push([n,g.vals[idx]]);
-    }
-    if(pos!==body.length) throw new Error('bad');
-    plan.push(['pl',pl]);
-    return plan;
-  }
-
-  function btnFor(n,v){
-    if(n==='sf') return document.querySelector('#viewSet [data-sf="'+v+'"]');
-    if(n==='setCols') return document.querySelector('#setColsPop [data-n="'+v+'"]');
-    if(n==='cols') return document.querySelector('.colbtn[data-n="'+v+'"]');
-    if(n==='layout') return document.querySelector('[data-layout="'+v+'"]');
-    return document.querySelector('[data-k="'+n.slice(2)+'"][data-v="'+v+'"]');
-  }
-  // Записываем значение в настройки
-  function setOv(n,v){
-    if(n==='sf') ov.startFull=(v==='on');
-    else if(n==='setCols'||n==='cols') ov[n]=+v;
-    else if(n.indexOf('k:')===0) ov[n.slice(2)]=v;
-    else ov[n]=v;
-  }
-
-  // Применяем код: сначала записываем значения, потом запускаем обработчики
-  function applyCode(code){
-    const plan=decode(code);
-    const pl=plan.pop()[1];
-    plan.forEach(([n,v])=>setOv(n,v));
-    ov.plLayout=pl;
-    saveOv();
-    plan.forEach(([n,v])=>{
-      const b=btnFor(n,v);
+    for(let i=0;i+3<=body.length;i+=3) plan.push([body.substr(i,2),body.charAt(i+2)]);
+    if(!plan.length && !pl) throw new Error('bad');
+    plan.forEach(([c,v])=>{
+      const b=findBtn(c,v);
       if(b && !b.classList.contains('on')) b.click();
     });
-    if(typeof window.__plPlace==='function') window.__plPlace(pl);
-    if(typeof applyBrand==='function') applyBrand();
-    if(typeof applyTheme==='function') applyTheme();
-    if(typeof paintVol==='function') paintVol();
-    if(typeof paintCols==='function') paintCols();
-    if(typeof paintLayoutOpts==='function') paintLayoutOpts();
-    if(typeof renderSettings==='function') renderSettings();
+    if(pl){
+      const L=plFromCode(pl);
+      ov.plLayout=L;
+      saveOv();
+      if(typeof window.__plPlace==='function') window.__plPlace(L);
+    }
     if(typeof applyStatic==='function') applyStatic();
+    if(typeof renderSettings==='function') renderSettings();
     if(typeof refresh==='function') refresh();
     paintId();
   }
@@ -5708,6 +5677,7 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
   if(changed) saveOv();
 
   window.__sidBuild=buildSec;
+  window.__applyCode=applyCode;
   buildSec();
   buildNav();
   paintPresets();
@@ -5736,10 +5706,1641 @@ ctxOpen:'Öffnen',ctxMoveTo:'Verschieben nach…',ctxAddTo:'Hinzufügen zu…',c
 })();
 </script>
 <!-- PATCH-1.8.3 END -->
+<!-- PATCH-1.9.0 START --><!-- PATCH-1.9.1 APPLIED -->
+<style>
+@keyframes swOutL{to{transform:translateX(-60px);opacity:0}}
+@keyframes swOutR{to{transform:translateX(60px);opacity:0}}
+@keyframes swInR{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes swInL{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+.sw-tabs{margin:0 0 24px}
+#viewSet > .eq-page{display:none}
+#viewSet.eq-mode > .eq-page{display:block}
+#viewSet.eq-mode > :not(h1):not(.sw-tabs):not(.eq-page){display:none!important}
+#viewSet.sw-out-main > :not(h1):not(.sw-tabs):not(.eq-page){animation:swOutL .2s ease forwards}
+#viewSet.sw-out-eq > .eq-page{animation:swOutR .2s ease forwards}
+#viewSet.sw-in-eq > .eq-page{animation:swInR .28s ease}
+#viewSet.sw-in-main > :not(h1):not(.sw-tabs):not(.eq-page){animation:swInL .28s ease}
+.eq-page{max-width:760px}
+.eq-page .pills{margin-bottom:6px}
+.eq-row{display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:14px;margin:10px 0}
+.eq-row input{width:100%}
+.eq-hz{color:var(--muted);font-weight:700;font-size:13px}
+.eq-db{color:var(--muted);font-weight:700;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#eqHint{color:var(--muted);font-size:13px;line-height:1.5;margin-top:14px;max-width:620px}
+</style>
+<script>
+(function(){
+  const view=document.getElementById('viewSet');
+  if(!view||document.getElementById('eqPage')) return;
+
+  const TX={
+    ru:{main:'Основные настройки',eq:'Эквалайзер',title:'Эквалайзер',on:'Включён',off:'Выключен',presets:'Пресеты',flat:'Плоский',bass:'Бас',vocal:'Вокал',rock:'Рок',pop:'Поп',reset:'Сбросить',hint:'Эквалайзер меняет звук по частотам: низкие (бас), средние (голос), высокие (блеск). Двигайте полоски или выберите пресет.',fail:'Не удалось включить эквалайзер'},
+    en:{main:'Main settings',eq:'Equalizer',title:'Equalizer',on:'On',off:'Off',presets:'Presets',flat:'Flat',bass:'Bass',vocal:'Vocal',rock:'Rock',pop:'Pop',reset:'Reset',hint:'The equalizer changes the sound by frequency: low (bass), mid (voice), high (sparkle). Move the sliders or pick a preset.',fail:'Could not turn the equalizer on'},
+    es:{main:'Ajustes principales',eq:'Ecualizador',title:'Ecualizador',on:'Activado',off:'Desactivado',presets:'Preajustes',flat:'Plano',bass:'Graves',vocal:'Voz',rock:'Rock',pop:'Pop',reset:'Restablecer',hint:'El ecualizador cambia el sonido por frecuencias: graves (bajos), medios (voz), agudos (brillo). Mueve las barras o elige un preajuste.',fail:'No se pudo activar el ecualizador'},
+    de:{main:'Haupteinstellungen',eq:'Equalizer',title:'Equalizer',on:'An',off:'Aus',presets:'Voreinstellungen',flat:'Linear',bass:'Bass',vocal:'Stimme',rock:'Rock',pop:'Pop',reset:'Zurücksetzen',hint:'Der Equalizer verändert den Klang nach Frequenzen: tief (Bass), mitte (Stimme), hoch (Glanz). Schiebe die Regler oder wähle eine Voreinstellung.',fail:'Equalizer konnte nicht eingeschaltet werden'},
+    fr:{main:'Réglages principaux',eq:'Égaliseur',title:'Égaliseur',on:'Activé',off:'Désactivé',presets:'Préréglages',flat:'Plat',bass:'Basses',vocal:'Voix',rock:'Rock',pop:'Pop',reset:'Réinitialiser',hint:'L’égaliseur modifie le son par fréquences : graves (basses), médiums (voix), aigus (éclat). Déplacez les curseurs ou choisissez un préréglage.',fail:'Impossible d’activer l’égaliseur'},
+    it:{main:'Impostazioni principali',eq:'Equalizzatore',title:'Equalizzatore',on:'Attivo',off:'Disattivo',presets:'Preset',flat:'Piatto',bass:'Bassi',vocal:'Voce',rock:'Rock',pop:'Pop',reset:'Ripristina',hint:'L’equalizzatore cambia il suono per frequenze: bassi, medi (voce), acuti (brillantezza). Muovi i cursori o scegli un preset.',fail:'Impossibile attivare l’equalizzatore'}
+  };
+  const tx=()=>TX[LANG]||TX.en;
+  const PRE={flat:[0,0,0,0,0],bass:[6,4,1,0,0],vocal:[-2,0,3,4,2],rock:[4,2,-1,2,4],pop:[-1,2,4,2,-1]};
+  const HZ=['60 Hz','230 Hz','910 Hz','3.6 kHz','14 kHz'];
+  const FREQ=[60,230,910,3600,14000];
+
+  if(!ov.eq||!Array.isArray(ov.eq.g)||ov.eq.g.length!==5){ ov.eq={on:false,g:[0,0,0,0,0],p:'flat'}; saveOv(); }
+
+  // ---- Вкладки и страница эквалайзера ----
+  const h1=view.querySelector(':scope > h1');
+  const tabs=document.createElement('div');
+  tabs.className='pills sw-tabs';
+  tabs.innerHTML='<button class="opt" type="button" data-tab="main"></button><button class="opt" type="button" data-tab="eq"></button>';
+  if(h1) h1.after(tabs); else view.prepend(tabs);
+
+  const page=document.createElement('div');
+  page.className='eq-page';
+  page.id='eqPage';
+  page.innerHTML='<h2 id="eqTitle"></h2><div class="pills"><button class="opt" type="button" data-eqon="1"></button><button class="opt" type="button" data-eqon="0"></button></div><h2 id="eqPresetT"></h2><div class="pills" id="eqPresets"></div><div id="eqBands"></div><div style="margin-top:14px"><button class="pill ghost" type="button" id="eqReset"></button></div><div id="eqHint"></div>';
+  view.appendChild(page);
+
+  const bandsBox=document.getElementById('eqBands');
+  bandsBox.innerHTML=HZ.map((h,i)=>'<div class="eq-row"><span class="eq-hz">'+h+'</span><input type="range" min="-12" max="12" step="1" data-band="'+i+'"><span class="eq-db" data-db="'+i+'"></span></div>').join('');
+
+  function paintEq(){
+    const t=tx();
+    window.__eqLang=LANG;
+    const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+    set('eqTitle',t.title);
+    set('eqPresetT',t.presets);
+    set('eqReset',t.reset);
+    set('eqHint',t.hint);
+    view.querySelectorAll('[data-tab]').forEach(b=>{
+      b.textContent=({main:t.main,eq:t.eq,keys:HK_TAB[LANG]||HK_TAB.en})[b.dataset.tab];
+      b.classList.toggle('on',b.dataset.tab===curPage());
+    });
+    const onB=page.querySelector('[data-eqon="1"]'), offB=page.querySelector('[data-eqon="0"]');
+    if(onB){ onB.textContent=t.on; onB.classList.toggle('on',!!ov.eq.on); }
+    if(offB){ offB.textContent=t.off; offB.classList.toggle('on',!ov.eq.on); }
+    const pb=document.getElementById('eqPresets');
+    if(pb) pb.innerHTML=['flat','bass','vocal','rock','pop'].map(k=>'<button class="opt'+(ov.eq.p===k?' on':'')+'" type="button" data-eqp="'+k+'">'+t[k]+'</button>').join('');
+    document.querySelectorAll('[data-band]').forEach(inp=>{
+      const i=+inp.dataset.band;
+      inp.value=ov.eq.g[i];
+      inp.style.setProperty('--p',((ov.eq.g[i]+12)/24*100)+'%');
+      const db=document.querySelector('[data-db="'+i+'"]');
+      if(db) db.textContent=(ov.eq.g[i]>0?'+':'')+ov.eq.g[i]+' dB';
+    });
+  }
+
+  // ---- Переключение с анимацией: основное уезжает влево, эквалайзер приезжает справа ----
+  let busy=false;
+  const HK_TAB={ru:'Горячие клавиши',en:'Keyboard shortcuts',es:'Atajos de teclado',de:'Tastenkürzel',fr:'Raccourcis clavier',it:'Scorciatoie da tastiera'};
+  const ORDER={main:0,eq:1,keys:2};
+  function curPage(){
+    return view.classList.contains('keys-mode')?'keys':(view.classList.contains('eq-mode')?'eq':'main');
+  }
+  function pageEls(m){
+    if(m==='main') return [...view.children].filter(el=>el.tagName!=='H1' && !el.classList.contains('sw-tabs') && !el.classList.contains('pg'));
+    const el=document.getElementById(m==='eq'?'eqPage':'keysPage');
+    return el?[el]:[];
+  }
+  function setMode(m){
+    view.classList.remove('eq-mode','keys-mode');
+    if(m==='eq') view.classList.add('eq-mode');
+    if(m==='keys') view.classList.add('keys-mode');
+  }
+  function go(tab){
+    const from=curPage();
+    if(busy || tab===from) return;
+    busy=true;
+    const dir=ORDER[tab]>ORDER[from]?1:-1;
+    pageEls(from).forEach(el=>el.classList.add(dir>0?'sw-outL':'sw-outR'));
+    setTimeout(()=>{
+      pageEls(from).forEach(el=>el.classList.remove('sw-outL','sw-outR'));
+      setMode(tab);
+      paintEq();
+      window.dispatchEvent(new CustomEvent('sw:page',{detail:tab}));
+      pageEls(tab).forEach(el=>el.classList.add(dir>0?'sw-inR':'sw-inL'));
+      setTimeout(()=>{
+        pageEls(tab).forEach(el=>el.classList.remove('sw-inR','sw-inL'));
+        busy=false;
+      },300);
+    },200);
+  }
+  view.addEventListener('click',e=>{
+    const b=e.target.closest('[data-tab]');
+    if(b) go(b.dataset.tab);
+  });
+
+  // ---- Звук: Web Audio, пять полос ----
+  let ctx=null, nodes=[];
+  function build(){
+    if(ctx) return true;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      ctx=new AC();
+      const src=ctx.createMediaElementSource(audio);
+      nodes=FREQ.map((f,i)=>{
+        const n=ctx.createBiquadFilter();
+        n.type=i===0?'lowshelf':(i===FREQ.length-1?'highshelf':'peaking');
+        n.frequency.value=f;
+        n.Q.value=0.9;
+        n.gain.value=0;
+        return n;
+      });
+      let prev=src;
+      nodes.forEach(n=>{ prev.connect(n); prev=n; });
+      prev.connect(ctx.destination);
+      return true;
+    }catch(e){
+      ctx=null; nodes=[];
+      return false;
+    }
+  }
+  function paintGains(){
+    nodes.forEach((n,i)=>{ n.gain.value=ov.eq.on?ov.eq.g[i]:0; });
+  }
+  function resume(){
+    if(ctx && ctx.state!=='running'){ try{ ctx.resume(); }catch(e){} }
+  }
+  function toastEq(msg){
+    let t=document.getElementById('eqToast');
+    if(!t){
+      t=document.createElement('div');
+      t.id='eqToast';
+      t.className='trk-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove('show'),1600);
+  }
+  function setOn(on){
+    if(on){
+      ov.eq.on=true;
+      saveOv();
+      if(!ctx){
+        // Сервер звука должен разрешать доступ к файлам для Web Audio
+        audio.crossOrigin='anonymous';
+        if(!build()){
+          ov.eq.on=false;
+          saveOv();
+          toastEq(tx().fail);
+          paintEq();
+          return;
+        }
+        if(audio.src){
+          const pos=audio.currentTime||0, was=!audio.paused;
+          audio.load();
+          audio.addEventListener('loadedmetadata',()=>{
+            try{ audio.currentTime=pos; }catch(e){}
+            if(was) audio.play().catch(()=>{});
+          },{once:true});
+        }
+      }
+    } else {
+      ov.eq.on=false;
+      saveOv();
+    }
+    paintGains();
+    resume();
+    paintEq();
+  }
+  function applyPreset(k){
+    ov.eq.g=PRE[k].slice();
+    ov.eq.p=k;
+    saveOv();
+    if(!ov.eq.on){ setOn(true); return; }
+    paintGains();
+    paintEq();
+  }
+
+  page.addEventListener('click',e=>{
+    const on=e.target.closest('[data-eqon]');
+    if(on){ setOn(on.dataset.eqon==='1'); return; }
+    const p=e.target.closest('[data-eqp]');
+    if(p){ applyPreset(p.dataset.eqp); return; }
+    if(e.target.closest('#eqReset')) applyPreset('flat');
+  });
+  page.addEventListener('input',e=>{
+    const b=e.target.closest('[data-band]');
+    if(!b) return;
+    ov.eq.g[+b.dataset.band]=+b.value;
+    ov.eq.p='custom';
+    saveOv();
+    if(!ov.eq.on){ setOn(true); return; }
+    paintGains();
+    paintEq();
+  });
+
+  // Если эквалайзер был включён, сразу готовим звук к первой песне
+  if(ov.eq.on) audio.crossOrigin='anonymous';
+  audio.addEventListener('play',()=>{
+    if(ov.eq.on && !ctx){ audio.crossOrigin='anonymous'; if(build()) paintGains(); }
+    resume();
+  });
+
+  // Смена языка: пересобираем подписи
+  document.addEventListener('click',()=>{ if(window.__eqLang!==LANG) setTimeout(paintEq,0); },true);
+
+  window.__paintEq=paintEq;
+  paintEq();
+  paintGains();
+})();
+</script>
+<!-- PATCH-1.9.0 END -->
+<!-- PATCH-1.9.2 START --><!-- PATCH-1.9.2 APPLIED --><!-- PATCH-1.9.3 APPLIED --><!-- PATCH-1.9.4 APPLIED --><!-- PATCH-1.9.5 APPLIED --><!-- PATCH-1.9.6 APPLIED --><!-- PATCH-1.9.7 APPLIED --><!-- PATCH-1.9.8 APPLIED --><!-- PATCH-1.9.9 APPLIED -->
+<style>
+#npLyricsBtn{position:absolute;top:22px;right:82px;z-index:22;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--soft);background:transparent;cursor:pointer}
+#npLyricsBtn:hover{background:var(--hover2);color:var(--text)}
+#npLyricsBtn.on{color:var(--accent)}
+#npLyricsBtn svg{width:18px;height:18px}
+#nowPage.np-edit #npLyricsBtn{display:none}
+#npClose{z-index:21!important}
+#npLyrics{position:absolute;left:0;right:0;top:0;bottom:0;z-index:20;display:none;flex-direction:column;align-items:center;padding:86px 28px 34px;background:rgba(8,8,10,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#npLyrics.open{display:flex}
+#npLyricsText{flex:1 1 auto;min-height:0;width:100%;max-width:680px;overflow-y:auto;text-align:center;color:var(--text);font-size:18px;line-height:1.7;white-space:pre-wrap;padding:44px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 56px,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 56px,#000 calc(100% - 56px),transparent 100%)}
+#npLyricsText::-webkit-scrollbar{display:none}
+#npLyricsText.lyr-empty{color:var(--muted);font-size:16px;padding-top:20vh;white-space:normal}
+</style>
+<script>
+(function(){
+  const pageEl=document.getElementById('nowPage');
+  if(!pageEl || document.getElementById('npLyricsBtn')) return;
+
+  const TX={
+    ru:{lyr:'Текст песни',load:'Загрузка текста…',none:'В этом треке нет текста',nothing:'Ничего не играет'},
+    en:{lyr:'Lyrics',load:'Loading lyrics…',none:'This track has no lyrics',nothing:'Nothing is playing'},
+    es:{lyr:'Letra',load:'Cargando letra…',none:'Esta pista no tiene letra',nothing:'No hay nada reproduciéndose'},
+    de:{lyr:'Songtext',load:'Songtext wird geladen…',none:'Dieser Titel hat keinen Songtext',nothing:'Nichts wird abgespielt'},
+    fr:{lyr:'Paroles',load:'Chargement des paroles…',none:'Cette piste n’a pas de paroles',nothing:'Rien en cours de lecture'},
+    it:{lyr:'Testo',load:'Caricamento del testo…',none:'Questo brano non ha testo',nothing:'Nessuna riproduzione'}
+  };
+  const tx=()=>TX[LANG]||TX.en;
+
+  ICON.mic='<rect x="9" y="1.5" width="6" height="11" rx="3"/><line x1="9" y1="5" x2="15" y2="5"/><line x1="9" y1="8" x2="15" y2="8"/><path d="M10 12.5 L11 21.5 L13 21.5 L14 12.5"/>';
+
+  const btn=document.createElement('button');
+  btn.id='npLyricsBtn';
+  btn.type='button';
+  btn.innerHTML=svg('mic');
+  pageEl.appendChild(btn);
+
+  const panel=document.createElement('div');
+  panel.id='npLyrics';
+  panel.innerHTML='<div id="npLyricsText"></div>';
+  pageEl.appendChild(panel);
+
+  let open=false;
+  let want='';
+
+  function render(state,text){
+    const box=document.getElementById('npLyricsText');
+    if(!box) return;
+    const t=tx();
+    if(state==='load'){ box.className='lyr-empty'; box.textContent=t.load; }
+    else if(state==='none'){ box.className='lyr-empty'; box.textContent=t.none; }
+    else if(state==='nothing'){ box.className='lyr-empty'; box.textContent=t.nothing; }
+    else { box.className=''; box.textContent=text; }
+  }
+
+  function request(){
+    if(!S.curPath){ render('nothing'); return; }
+    want=S.curPath;
+    render('load');
+    post({type:'getLyrics',path:S.curPath});
+  }
+
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    open=!open;
+    panel.classList.toggle('open',open);
+    btn.classList.toggle('on',open);
+    if(open) request();
+  });
+
+  // Ответ из C#: показываем только если это текст текущего трека
+  chrome.webview.addEventListener('message',e=>{
+    const m=e.data;
+    if(!m || m.type!=='lyrics') return;
+    if(!open || m.path!==want) return;
+    const text=(m.text||'').replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g,'').trim();
+    if(!text) render('none'); else render('text',text);
+  });
+
+  // Новый трек открыт, пока окно текста видно: загружаем его текст
+  audio.addEventListener('loadstart',()=>{ if(open) request(); });
+
+  function paintTxt(){ btn.title=tx().lyr; }
+  document.addEventListener('click',()=>setTimeout(paintTxt,0),true);
+  paintTxt();
+})();
+</script>
+<!-- PATCH-1.9.2 END -->
+<!-- PATCH-1.9.6 START -->
+<style>
+#keysPage{max-width:820px}
+#hkHint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px;max-width:700px}
+#keysPage .hk-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}
+.hk-name{font-weight:600;font-size:14px}
+.hk-slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hk-slot{min-width:84px;padding:7px 10px;border-radius:10px;background:var(--panel);color:var(--text);font-weight:700;font-size:12.5px;cursor:pointer;text-align:center}
+.hk-slot:hover{background:var(--hover2)}
+.hk-slot.empty{color:var(--muted)}
+.hk-slot.rec{outline:1.5px solid var(--accent);color:var(--accent)}
+#hkFixed{color:var(--muted);font-size:13px;margin-top:16px;line-height:1.5}
+#viewSet > .pg{display:none}
+#viewSet.keys-mode > #keysPage{display:block}
+#viewSet.keys-mode > :not(h1):not(.sw-tabs):not(.pg){display:none!important}
+.sw-outL{animation:swOutL .2s ease forwards!important}
+.sw-outR{animation:swOutR .2s ease forwards!important}
+.sw-inL{animation:swInL .28s ease!important}
+.sw-inR{animation:swInR .28s ease!important}
+</style>
+<script>
+(function(){
+  const view=document.getElementById('viewSet');
+  if(!view||document.getElementById('keysPage')) return;
+
+  const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const HKT={
+    ru:{title:'Горячие клавиши',hint:'Каждая кнопка — это одна клавиша. Функция работает, когда все её заполненные кнопки нажаты одновременно. Пустые кнопки не учитываются. Нажмите на кнопку, затем клавишу. Esc — отмена, Backspace — очистить.',fixed:'Esc — выход из полноэкранного режима и закрытие страниц (не меняется).',rec:'Нажмите клавишу…',colsLbl:'Альбомов в строке: ',names:{playpause:'Пауза / воспроизведение',seekBack:'Назад на 5 секунд',seekFwd:'Вперёд на 5 секунд',volUp:'Громче',volDown:'Тише',mute:'Выключить звук',next:'Следующий трек',prev:'Предыдущий трек',repeat:'Повтор альбома',queue:'Открыть очередь',lyrics:'Текст песни',eq:'Эквалайзер вкл. / выкл.',nowPlaying:'Окно «Сейчас играет»',fullscreen:'Полный экран'}},
+    en:{title:'Keyboard shortcuts',hint:'Each box holds one key. A function works when all of its filled boxes are pressed together. Empty boxes are ignored. Click a box, then press a key. Esc cancels, Backspace clears.',fixed:'Esc — exits full screen and closes pages (fixed).',rec:'Press a key…',colsLbl:'Albums per row: ',names:{playpause:'Play / pause',seekBack:'Back 5 seconds',seekFwd:'Forward 5 seconds',volUp:'Volume up',volDown:'Volume down',mute:'Mute',next:'Next track',prev:'Previous track',repeat:'Repeat album',queue:'Open queue',lyrics:'Lyrics',eq:'Equalizer on / off',nowPlaying:'Now playing screen',fullscreen:'Full screen'}},
+    es:{title:'Atajos de teclado',hint:'Cada casilla contiene una tecla. Una función funciona cuando todas sus casillas llenas se pulsan a la vez. Las vacías se ignoran. Haga clic en una casilla y luego pulse una tecla. Esc cancela, Retroceso borra.',fixed:'Esc — sale de pantalla completa y cierra páginas (fijo).',rec:'Pulse una tecla…',colsLbl:'Álbumes por fila: ',names:{playpause:'Reproducir / pausa',seekBack:'Atrás 5 segundos',seekFwd:'Adelante 5 segundos',volUp:'Subir volumen',volDown:'Bajar volumen',mute:'Silenciar',next:'Pista siguiente',prev:'Pista anterior',repeat:'Repetir álbum',queue:'Abrir cola',lyrics:'Letra',eq:'Ecualizador activado / desactivado',nowPlaying:'Pantalla «Reproduciendo ahora»',fullscreen:'Pantalla completa'}},
+    de:{title:'Tastenkürzel',hint:'Jedes Feld enthält eine Taste. Eine Funktion funktioniert, wenn alle gefüllten Felder gleichzeitig gedrückt werden. Leere Felder werden ignoriert. Klicke auf ein Feld und drücke dann eine Taste. Esc bricht ab, Rücktaste löscht.',fixed:'Esc — beendet das Vollbild und schließt Seiten (fest).',rec:'Taste drücken…',colsLbl:'Alben pro Zeile: ',names:{playpause:'Wiedergabe / Pause',seekBack:'5 Sekunden zurück',seekFwd:'5 Sekunden vor',volUp:'Lauter',volDown:'Leiser',mute:'Stummschalten',next:'Nächster Titel',prev:'Vorheriger Titel',repeat:'Album wiederholen',queue:'Warteschlange öffnen',lyrics:'Songtext',eq:'Equalizer an / aus',nowPlaying:'Ansicht „Läuft gerade“',fullscreen:'Vollbild'}},
+    fr:{title:'Raccourcis clavier',hint:'Chaque case contient une touche. Une fonction marche quand toutes ses cases remplies sont pressées ensemble. Les cases vides sont ignorées. Cliquez sur une case puis appuyez sur une touche. Échap annule, Retour arrière efface.',fixed:'Échap — quitte le plein écran et ferme les pages (fixe).',rec:'Appuyez sur une touche…',colsLbl:'Albums par ligne : ',names:{playpause:'Lecture / pause',seekBack:'Reculer de 5 secondes',seekFwd:'Avancer de 5 secondes',volUp:'Monter le volume',volDown:'Baisser le volume',mute:'Couper le son',next:'Piste suivante',prev:'Piste précédente',repeat:'Répéter l’album',queue:'Ouvrir la file',lyrics:'Paroles',eq:'Égaliseur activé / désactivé',nowPlaying:'Écran « En cours de lecture »',fullscreen:'Plein écran'}},
+    it:{title:'Scorciatoie da tastiera',hint:'Ogni casella contiene un tasto. Una funzione funziona quando tutte le caselle piene vengono premute insieme. Le caselle vuote vengono ignorate. Clicca su una casella e poi premi un tasto. Esc annulla, Backspace cancella.',fixed:'Esc — esce da schermo intero e chiude le pagine (fisso).',rec:'Premi un tasto…',colsLbl:'Album per riga: ',names:{playpause:'Riproduci / pausa',seekBack:'Indietro di 5 secondi',seekFwd:'Avanti di 5 secondi',volUp:'Alza volume',volDown:'Abbassa volume',mute:'Silenzia',next:'Brano successivo',prev:'Brano precedente',repeat:'Ripeti album',queue:'Apri coda',lyrics:'Testo',eq:'Equalizzatore attivo / disattivo',nowPlaying:'Schermata «In riproduzione»',fullscreen:'Schermo intero'}}
+  };
+  const T3=()=>HKT[LANG]||HKT.en;
+  const HKD={ru:['По умолчанию','Вернуть все по умолчанию'],en:['Default','Reset all to default'],es:['Predeterminado','Restablecer todo'],de:['Standard','Alle zurücksetzen'],fr:['Par défaut','Tout réinitialiser'],it:['Predefinito','Ripristina tutto']};
+
+  // Каждая кнопка хранит одну клавишу (код клавиши), пустая строка = кнопка не занята
+  const DEF=[
+    ['playpause',['Space']],['seekBack',['ArrowLeft']],['seekFwd',['ArrowRight']],
+    ['volUp',['ArrowUp']],['volDown',['ArrowDown']],['mute',['KeyM']],
+    ['next',['Control','ArrowRight']],['prev',['Control','ArrowLeft']],['repeat',['KeyR']],
+    ['queue',['KeyQ']],['lyrics',['KeyL']],['eq',['KeyE']],['nowPlaying',['KeyN']],['fullscreen',['F11']]
+  ];
+  for(let n=1;n<=10;n++) DEF.push(['cols'+n,['Control','Digit'+(n===10?'0':String(n))]]);
+
+  // Миграция: старый формат (сочетания с плюсом) сбрасывается один раз
+  if(ov.keysV!==3 || !ov.keys || typeof ov.keys!=='object'){
+    ov.keys={};
+    ov.keysV=3;
+  }
+  DEF.forEach(([id,keys])=>{
+    const a=ov.keys[id];
+    if(!Array.isArray(a)||a.length!==4){
+      const arr=['','','',''];
+      keys.forEach((k,i)=>{ arr[i]=k; });
+      ov.keys[id]=arr;
+    }
+  });
+  saveOv();
+
+  // Левый и правый Ctrl/Shift/Alt считаем одной клавишей
+  function norm(code){
+    if(!code) return '';
+    if(/^Control/.test(code)) return 'Control';
+    if(/^Shift/.test(code)) return 'Shift';
+    if(/^Alt/.test(code)) return 'Alt';
+    if(/^Meta/.test(code)) return 'Meta';
+    return code;
+  }
+  function label(k){
+    k=norm(k);
+    if(!k) return '—';
+    const M={Space:'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Control:'Ctrl',Shift:'Shift',Alt:'Alt',Meta:'Win',Escape:'Esc'};
+    if(M[k]) return M[k];
+    if(/^Key[A-Z]$/.test(k)) return k.slice(3);
+    if(/^Digit[0-9]$/.test(k)) return k.slice(5);
+    return k;
+  }
+  function filled(id){ return ov.keys[id].filter(Boolean).map(norm); }
+
+  // Страница
+  const page=document.createElement('div');
+  page.id='keysPage';
+  page.className='pg';
+  page.innerHTML='<h2 id="hkTitle"></h2><div id="hkHint"></div><div id="hkList"></div><div id="hkFixed"></div><div style="margin-top:14px"><button class="pill ghost" type="button" id="hkResetAll"></button></div>';
+  view.appendChild(page);
+  const eqEl=document.getElementById('eqPage');
+  if(eqEl) eqEl.classList.add('pg');
+
+  const tabs=view.querySelector('.sw-tabs');
+  if(tabs && !tabs.querySelector('[data-tab="keys"]')){
+    const b=document.createElement('button');
+    b.className='opt';
+    b.type='button';
+    b.dataset.tab='keys';
+    b.textContent=T3().title;
+    tabs.appendChild(b);
+  }
+
+  let rec=null;
+  const held=new Set();
+
+  function lbl(id){
+    const t=T3();
+    if(id.indexOf('cols')===0) return t.colsLbl+id.slice(4);
+    return t.names[id];
+  }
+
+  function paintKeys(){
+    const t=T3();
+    const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+    set('hkTitle',t.title);
+    set('hkHint',t.hint);
+    set('hkFixed',t.fixed);
+    const hd=HKD[LANG]||HKD.en;
+    set('hkResetAll',hd[1]);
+    let html='';
+    DEF.forEach(([id])=>{
+      html+='<div class="hk-row"><span class="hk-name">'+E(lbl(id))+'</span><div class="hk-slots">';
+      for(let i=0;i<4;i++){
+        const k=ov.keys[id][i];
+        const isRec=rec&&rec.id===id&&rec.slot===i;
+        const txt=isRec?t.rec:label(k);
+        html+='<button type="button" class="hk-slot'+(k?'':' empty')+(isRec?' rec':'')+'" data-hk="'+id+'" data-slot="'+i+'">'+E(txt)+'</button>';
+      }
+      html+='</div><button type="button" class="pill ghost hk-def" data-def="'+id+'">'+E(hd[0])+'</button></div>';
+    });
+    const list=document.getElementById('hkList');
+    if(list) list.innerHTML=html;
+    window.__hkLang=LANG;
+  }
+
+  // Возвращает функции клавиши по умолчанию
+  function applyDefault(id,noSave){
+    const def=DEF.find(x=>x[0]===id);
+    if(!def) return;
+    const arr=['','','',''];
+    def[1].forEach((k,i)=>{ arr[i]=norm(k); });
+    ov.keys[id]=arr;
+    const sig=filled(id).slice().sort().join('|');
+    if(sig){
+      Object.keys(ov.keys).forEach(o=>{
+        if(o!==id && filled(o).slice().sort().join('|')===sig) ov.keys[o]=['','','',''];
+      });
+    }
+    if(!noSave){ saveOv(); paintKeys(); }
+  }
+
+  page.addEventListener('click',e=>{
+    const dd=e.target.closest('[data-def]');
+    if(dd){ applyDefault(dd.dataset.def); return; }
+    if(e.target.closest('#hkResetAll')){
+      DEF.forEach(([id])=>applyDefault(id,true));
+      saveOv();
+      paintKeys();
+      return;
+    }
+    const b=e.target.closest('[data-hk]');
+    if(!b) return;
+    rec={id:b.dataset.hk,slot:+b.dataset.slot};
+    paintKeys();
+  });
+
+  // Назначаем клавишу одной кнопке
+  function setSlot(id,slot,k){
+    const arr=ov.keys[id];
+    const same=arr.indexOf(k);
+    if(same>=0 && same!==slot) arr[same]='';
+    arr[slot]=k;
+    // Точно такой же набор клавиш у другой функции убираем, чтобы не было двух одинаковых
+    const sig=filled(id).slice().sort().join('|');
+    if(sig){
+      Object.keys(ov.keys).forEach(o=>{
+        if(o!==id && filled(o).slice().sort().join('|')===sig) ov.keys[o]=['','','',''];
+      });
+    }
+    saveOv();
+  }
+
+  // Что делает каждая функция
+  function run(id){
+    switch(id){
+      case 'playpause': togglePlay(); break;
+      case 'seekBack': jump(-5); break;
+      case 'seekFwd': jump(5); break;
+      case 'volUp':
+      case 'volDown': {
+        const v=document.getElementById('vol');
+        if(!v) break;
+        const d=id==='volUp'?0.05:-0.05;
+        v.value=Math.max(0,Math.min(1,(+v.value)+d));
+        v.dispatchEvent(new Event('input'));
+        break;
+      }
+      case 'mute': { const b=document.getElementById('volIc'); if(b) b.click(); break; }
+      case 'next': next(); break;
+      case 'prev': prev(); break;
+      case 'repeat': { const b=document.getElementById('rep'); if(b) b.click(); break; }
+      case 'queue': { const b=document.getElementById('qBtn'); if(b) b.click(); break; }
+      case 'lyrics': { const b=document.getElementById('npLyricsBtn'); if(b && npOpen) b.click(); break; }
+      case 'eq': {
+        const on=!ov.eq.on;
+        const b=document.querySelector('[data-eqon="'+(on?'1':'0')+'"]');
+        if(b) b.click();
+        break;
+      }
+      case 'nowPlaying': if(npOpen) closeNow(); else openNow(); break;
+      case 'fullscreen': post({type:'toggleFullscreen'}); break;
+      default:
+        if(id.indexOf('cols')===0){
+          const b=document.querySelector('.colbtn[data-n="'+id.slice(4)+'"]');
+          if(b) b.click();
+        }
+    }
+  }
+
+  // Нажатие: запоминаем удержанные клавиши; функция срабатывает, когда все её кнопки нажаты вместе
+  const LEGACY=['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','F11'];
+  addEventListener('keydown',e=>{
+    const k=norm(e.code||e.key);
+    if(!k) return;
+    held.add(k);
+
+    if(rec){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(e.repeat) return;
+      if(k==='Escape'){ rec=null; paintKeys(); return; }
+      if(k==='Backspace' || k==='Delete'){
+        ov.keys[rec.id][rec.slot]='';
+        saveOv();
+        rec=null;
+        paintKeys();
+        return;
+      }
+      setSlot(rec.id,rec.slot,k);
+      rec=null;
+      paintKeys();
+      return;
+    }
+
+    const t=e.target;
+    if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+
+    // Функция срабатывает только когда нажаты все её кнопки вместе; самая длинная побеждает
+    let best=null, bestN=0;
+    Object.keys(ov.keys).forEach(id=>{
+      const f=filled(id);
+      if(!f.length) return;
+      if(f.indexOf(k)<0) return;
+      if(!f.every(x=>held.has(x))) return;
+      if(f.length>bestN){ best=id; bestN=f.length; }
+    });
+    if(best){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(!e.repeat) run(best);
+      return;
+    }
+    // Клавиши, которыми управляет новая система, не должны запускать старые обработчики
+    if(LEGACY.indexOf(k)>=0){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
+
+  addEventListener('keyup',e=>{ held.delete(norm(e.code||e.key)); },true);
+  addEventListener('blur',()=>{ held.clear(); });
+
+  window.addEventListener('sw:page',e=>{ if(e.detail==='keys'){ rec=null; paintKeys(); } });
+  document.addEventListener('click',()=>{ if(window.__hkLang!==LANG) setTimeout(paintKeys,0); },true);
+  window.__paintKeys=paintKeys;
+  paintKeys();
+})();
+</script>
+<!-- PATCH-1.9.6 END -->
+<!-- PATCH-1.9.11 START --><!-- PATCH-1.9.11 APPLIED --><!-- PATCH-1.9.12 APPLIED -->
+<style>
+#updBanner{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:700;display:none;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:var(--panel2);box-shadow:0 14px 34px rgba(0,0,0,.45);font-weight:700;font-size:13.5px;white-space:nowrap}
+#updBanner.open{display:flex}
+#updBanner button{padding:7px 14px;border-radius:999px;font-weight:700;font-size:12.5px}
+#updBanner .upd-x{color:var(--muted)}
+</style>
+<script>
+(function(){
+  const ch=window.chrome&&window.chrome.webview;
+  if(!ch) return;
+  const APP_VER='0.0.0.6';
+  const TX={
+    ru:{check:'Проверить обновления',checking:'Проверяем…',latest:'У вас последняя версия',failed:'Не удалось проверить обновления. Проверьте интернет.',newer:'Вышла новая версия',get:'Скачать',later:'Позже',head:'Обновления',cur:'Текущая версия: '},
+    en:{check:'Check for updates',checking:'Checking…',latest:'You have the latest version',failed:'Could not check for updates. Check your internet connection.',newer:'A new version is out',get:'Download',later:'Later',head:'Updates',cur:'Current version: '},
+    es:{check:'Buscar actualizaciones',checking:'Buscando…',latest:'Tiene la versión más reciente',failed:'No se pudo buscar actualizaciones. Revise su conexión.',newer:'Hay una nueva versión',get:'Descargar',later:'Más tarde',head:'Actualizaciones',cur:'Versión actual: '},
+    de:{check:'Nach Updates suchen',checking:'Wird geprüft…',latest:'Du hast die neueste Version',failed:'Updates konnten nicht geprüft werden. Prüfe deine Verbindung.',newer:'Eine neue Version ist da',get:'Herunterladen',later:'Später',head:'Updates',cur:'Aktuelle Version: '},
+    fr:{check:'Rechercher des mises à jour',checking:'Vérification…',latest:'Vous avez la dernière version',failed:'Impossible de vérifier les mises à jour. Vérifiez votre connexion.',newer:'Une nouvelle version est disponible',get:'Télécharger',later:'Plus tard',head:'Mises à jour',cur:'Version actuelle : '},
+    it:{check:'Controlla aggiornamenti',checking:'Controllo…',latest:'Hai l’ultima versione',failed:'Impossibile controllare gli aggiornamenti. Controlla la connessione.',newer:'È uscita una nuova versione',get:'Scarica',later:'Più tardi',head:'Aggiornamenti',cur:'Versione attuale: '}
+  };
+  const T4=()=>TX[LANG]||TX.en;
+
+  function cmp(a,b){
+    const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number);
+    for(let i=0;i<Math.max(x.length,y.length);i++){
+      const d=(x[i]||0)-(y[i]||0);
+      if(d) return d;
+    }
+    return 0;
+  }
+
+  function toast(msg){
+    let t=document.getElementById('updToast');
+    if(!t){
+      t=document.createElement('div');
+      t.id='updToast';
+      t.className='trk-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove('show'),2600);
+  }
+
+  // Баннер о новой версии
+  const banner=document.createElement('div');
+  banner.id='updBanner';
+  document.body.appendChild(banner);
+  let bannerUrl='';
+  let bannerVer='';
+  function showBanner(latest,url){
+    bannerVer=latest; bannerUrl=url;
+    const t=T4();
+    banner.innerHTML='<span>'+t.newer+' '+latest+'</span><button class="pill" type="button" id="updGet"></button><button class="pill ghost" type="button" id="updLater"></button>';
+    document.getElementById('updGet').textContent=t.get;
+    document.getElementById('updLater').textContent=t.later;
+    banner.classList.add('open');
+  }
+  banner.addEventListener('click',e=>{
+    if(e.target.closest('#updGet')){
+      post({type:'openUrl',url:bannerUrl||'https://github.com/SWIPER4IK/swifig/releases'});
+      banner.classList.remove('open');
+    }
+    if(e.target.closest('#updLater')){
+      ov.updDismissed=bannerVer;
+      saveOv();
+      banner.classList.remove('open');
+    }
+  });
+
+  // Ответ из C#
+  let manual=false;
+  let pending=false;
+  const updBtn=()=>document.getElementById('updBtn');
+  ch.addEventListener('message',e=>{
+    const m=e.data;
+    if(!m || m.type!=='updateInfo') return;
+    const wasManual=manual;
+    manual=false;
+    pending=false;
+    if(updBtn()){ updBtn().disabled=false; updBtn().textContent=T4().check; }
+    if(!m.tag){
+      if(wasManual) toast(T4().failed);
+      return;
+    }
+    const latest=String(m.tag).replace(/^v/i,'');
+    if(cmp(latest,APP_VER)>0){
+      if(wasManual || ov.updDismissed!==latest) showBanner(latest,m.url);
+    } else if(wasManual){
+      toast(T4().latest+' ('+APP_VER+')');
+    }
+  });
+
+  function ask(isManual){
+    if(pending) return;
+    pending=true;
+    manual=isManual;
+    if(updBtn()){ updBtn().disabled=true; updBtn().textContent=T4().checking; }
+    post({type:'checkUpdate'});
+  }
+
+  // Раз в сутки при запуске
+  const last=+(localStorage.getItem('swifig.updAt')||0);
+  if(Date.now()-last>86400000){
+    localStorage.setItem('swifig.updAt',String(Date.now()));
+    ask(false);
+  }
+
+  // Кнопка в настройках
+  const view=document.getElementById('viewSet');
+  if(view && !document.getElementById('updSec')){
+    const anchor=view.querySelector('h2[data-t="plTitle"]');
+    const host=anchor?(anchor.closest('.set-sec')||anchor):null;
+    const sec=document.createElement('div');
+    sec.className='set-sec';
+    sec.id='updSec';
+    sec.innerHTML='<h2 id="updH"></h2><div class="pills"><button class="pill" type="button" id="updBtn"></button></div>';
+    if(host) host.parentElement.insertBefore(sec,host); else view.appendChild(sec);
+  }
+  function paintUpd(){
+    const h=document.getElementById('updH');
+    if(h) h.textContent=T4().head;
+    const b=updBtn();
+    if(b && !pending) b.textContent=T4().check;
+  }
+  if(updBtn()) updBtn().addEventListener('click',()=>ask(true));
+  document.addEventListener('click',()=>setTimeout(paintUpd,0),true);
+  paintUpd();
+})();
+</script>
+<!-- PATCH-1.9.11 END -->
+<!-- PATCH-1.9.14 START --><!-- PATCH-1.9.14 APPLIED -->
+<script>
+(function(){
+  // Просим программу сразу отдать сохранённую библиотеку (из library.json)
+  const ch=window.chrome&&window.chrome.webview;
+  if(ch) post({type:'getLibCache'});
+})();
+</script>
+<!-- PATCH-1.9.14 END -->
+<!-- PATCH-1.9.15 START --><!-- PATCH-1.9.15 APPLIED -->
+<script>
+(function(){
+  // Сборка библиотеки за один проход: поиск через таблицу, а не перебор всей библиотеки
+  buildAll=function(){
+    const hid=new Set(ov.hiddenPaths||[]);
+    const moves=ov.trackMoves||{};
+    const orders=ov.trackOrder||{};
+    const albumsMeta=ov.albums||{};
+    const nat=t=>(t.album+'|'+(t.artist||'')).toLowerCase();
+
+    const naturalOf=new Map();
+    const ownByKey=new Map();
+    for(const t of S.tracks){
+      const k=nat(t);
+      naturalOf.set(t,k);
+      if(!ownByKey.has(k)) ownByKey.set(k,t);
+    }
+
+    const visible=[];
+    for(const t of S.tracks){
+      if(hid.has(t.path)||(ov.plRemoved&&ov.plRemoved[t.path])) continue;
+      t.shown=ov.tracks[t.path]||t.title;
+      visible.push(t);
+    }
+    const naturalKeys=new Set(visible.map(t=>naturalOf.get(t)));
+
+    const groups=new Map();
+    for(const t of visible){
+      const mv=moves[t.path];
+      let key=naturalOf.get(t);
+      if(mv && mv.albumKey && naturalKeys.has(mv.albumKey)) key=mv.albumKey;
+      let g=groups.get(key);
+      if(!g){ g=[]; groups.set(key,g); }
+      g.push(t);
+    }
+
+    const list=[];
+    groups.forEach((tracks,key)=>{
+      const own=ownByKey.get(key)||tracks[0];
+      const o=albumsMeta[key]||{};
+      const coverColor=(tracks.find(t=>t.coverColor)||own).coverColor||null;
+      const cover=o.cover||(tracks.find(t=>t.cover)||own).cover||null;
+      const pos=new Map((orders[key]||[]).map((p,i)=>[p,i]));
+      tracks.sort((a,b)=>{
+        const pa=pos.has(a.path)?pos.get(a.path):1e9;
+        const pb=pos.has(b.path)?pos.get(b.path):1e9;
+        if(pa!==pb) return pa-pb;
+        return (a.trackNo||999)-(b.trackNo||999) || a.shown.localeCompare(b.shown,'ru',{numeric:true});
+      });
+      list.push({
+        key,
+        album:own.album,
+        artist:own.artist||'',
+        tracks,
+        title:o.title||own.album,
+        dartist:o.artist||own.artist||T('unknownArtist'),
+        cover,
+        coverColor,
+        color:o.color||coverColor||'#5a4bd1'
+      });
+    });
+    S.albums=list;
+
+    if(S.curPath && !String(S.playKey||'').startsWith('pl:')){
+      const al=S.albums.find(a=>a.tracks.some(t=>t.path===S.curPath));
+      if(al){ S.playKey=al.key; S.idx=al.tracks.findIndex(t=>t.path===S.curPath); }
+    }
+  };
+
+  // Частые обновления (например, обложки) объединяем: сборка раз в 150 мс, а не после каждой
+  let rebuildT=0;
+  window.__rebuild=function(){
+    if(rebuildT) return;
+    rebuildT=setTimeout(()=>{ rebuildT=0; buildAll(); refresh(); },150);
+  };
+
+  buildAll();
+  refresh();
+})();
+</script>
+<!-- PATCH-1.9.15 END -->
+<!-- PATCH-1.9.20 START --><!-- PATCH-1.9.20 APPLIED -->
+<script>
+(function(){
+  const DEF_TOKENS=[['th','d'],['lg','s'],['fn','s'],['br','l'],['mk','n'],['bd','b'],['cn','r'],['sd','l'],
+                    ['vs','a'],['ns','o'],['nb','u'],['cg','f'],['mg','s'],['sf','y'],['lc','5']];
+  const CODE='SW3-'+DEF_TOKENS.map(t=>t[0]+t[1]).join('');
+  const TX={
+    ru:{h:'Настройки по умолчанию',btn:'Вернуть настройки по умолчанию',ask:'Вернуть все настройки к значениям по умолчанию?',upd:'Обновления'},
+    en:{h:'Default settings',btn:'Restore default settings',ask:'Restore all settings to their defaults?',upd:'Updates'},
+    es:{h:'Ajustes predeterminados',btn:'Restaurar ajustes predeterminados',ask:'¿Restaurar todos los ajustes a sus valores predeterminados?',upd:'Actualizaciones'},
+    de:{h:'Standardeinstellungen',btn:'Standardeinstellungen wiederherstellen',ask:'Alle Einstellungen auf Standard zurücksetzen?',upd:'Updates'},
+    fr:{h:'Réglages par défaut',btn:'Rétablir les réglages par défaut',ask:'Rétablir tous les réglages par défaut ?',upd:'Mises à jour'},
+    it:{h:'Impostazioni predefinite',btn:'Ripristina impostazioni predefinite',ask:'Ripristinare tutte le impostazioni predefinite?',upd:'Aggiornamenti'}
+  };
+  const T5=()=>TX[LANG]||TX.en;
+
+  // Применяем значения по умолчанию теми же кнопками, что и ручной выбор
+  function applyDefaults(){
+    if(typeof window.__applyCode==='function'){
+      try{ window.__applyCode(CODE); }catch(e){}
+    }
+    const pal=[...document.querySelectorAll('[data-pal="acc"]')].find(b=>(b.dataset.c||'').toLowerCase()==='#ffb547');
+    if(pal && !pal.classList.contains('on')) pal.click();
+    const eqOff=document.querySelector('[data-eqon="0"]');
+    if(eqOff) eqOff.click();
+  }
+  window.__applyDefaults=applyDefaults;
+
+  // Первый запуск: значения по умолчанию один раз
+  if(ov.defV!==5){
+    setTimeout(applyDefaults,300);
+    setTimeout(applyDefaults,1500);
+    ov.defV=5;
+    saveOv();
+  }
+
+  // Кнопка в настройках
+  const view=document.getElementById('viewSet');
+  if(view && !document.getElementById('defSec')){
+    const plH=view.querySelector('h2[data-t="plTitle"]');
+    const host=plH?(plH.closest('.set-sec')||plH):null;
+    const sec=document.createElement('div');
+    sec.className='set-sec';
+    sec.id='defSec';
+    sec.innerHTML='<h2 id="defH"></h2><div class="pills"><button class="pill ghost" type="button" id="defBtn"></button></div>';
+    if(host) host.parentElement.insertBefore(sec,host); else view.appendChild(sec);
+  }
+  function paintDef(){
+    const t=T5();
+    const h=document.getElementById('defH'); if(h) h.textContent=t.h;
+    const b=document.getElementById('defBtn'); if(b) b.textContent=t.btn;
+    const u=document.getElementById('updH'); if(u) u.textContent=t.upd;
+  }
+  const defBtn=document.getElementById('defBtn');
+  if(defBtn) defBtn.addEventListener('click',()=>{
+    if(confirm(T5().ask)) applyDefaults();
+  });
+  document.addEventListener('click',()=>setTimeout(paintDef,0),true);
+  paintDef();
+
+  // Проверка обновлений переезжает в «О проекте»
+  const about=document.getElementById('viewAbout');
+  if(about){
+    const put=()=>{
+      const u=document.getElementById('updSec');
+      if(u && u.parentElement!==about) about.appendChild(u);
+    };
+    put();
+    new MutationObserver(put).observe(about,{childList:true});
+  }
+})();
+</script>
+<!-- PATCH-1.9.20 END -->
+<!-- PATCH-1.9.21 START --><!-- PATCH-1.9.21 APPLIED -->
+<style>
+@font-face{font-family:'PT Sans';src:url('fonts/PTSans-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Philosopher';src:url('fonts/Philosopher-Regular.ttf') format('truetype');font-display:swap}
+</style>
+<script>
+(function(){
+  // Тексты для новых языков: основные надписи, остальное берётся из английского
+  const NEW={
+    be:{library:'Бібліятэка',settings:'Налады',addFolder:'Дадаць папку',addFiles:'Дадаць файлы',listen:'Слухаць',manage:'Кіраванне',back:'Назад',search:'Пошук',language:'Мова',theme:'Тэма',font:'Шрыфт',about:'Пра праект',play:'Прайграць',nothing:'Нічога не іграе',chooseAlbum:'Выберыце альбом'},
+    uk:{library:'Бібліотека',settings:'Налаштування',addFolder:'Додати папку',addFiles:'Додати файли',listen:'Слухати',manage:'Керування',back:'Назад',search:'Пошук',language:'Мова',theme:'Тема',font:'Шрифт',about:'Про проєкт',play:'Відтворити',nothing:'Нічого не відтворюється',chooseAlbum:'Оберіть альбом'},
+    ar:{library:'المكتبة',settings:'الإعدادات',addFolder:'إضافة مجلد',addFiles:'إضافة ملفات',listen:'استماع',manage:'إدارة',back:'رجوع',search:'بحث',language:'اللغة',theme:'السمة',font:'الخط',about:'حول البرنامج',play:'تشغيل',nothing:'لا يوجد تشغيل',chooseAlbum:'اختر ألبومًا'},
+    vi:{library:'Thư viện',settings:'Cài đặt',addFolder:'Thêm thư mục',addFiles:'Thêm tệp',listen:'Nghe',manage:'Quản lý',back:'Quay lại',search:'Tìm kiếm',language:'Ngôn ngữ',theme:'Giao diện',font:'Phông chữ',about:'Giới thiệu',play:'Phát',nothing:'Không phát gì',chooseAlbum:'Chọn một album'}
+  };
+  Object.keys(NEW).forEach(l=>{ DICT[l]=Object.assign({},DICT.en,NEW[l]); });
+
+  // Кнопки языков: после «Italiano»
+  const langLabels={be:'Беларуская',uk:'Українська',ar:'العربية',vi:'Tiếng Việt'};
+  const lastLang=document.querySelector('[data-k="lang"][data-v="it"]')||[...document.querySelectorAll('[data-k="lang"]')].pop();
+  if(lastLang && !document.querySelector('[data-k="lang"][data-v="be"]')){
+    let anchor=lastLang;
+    ['be','uk','ar','vi'].forEach(v=>{
+      const b=document.createElement('button');
+      b.className='opt';
+      b.type='button';
+      b.dataset.k='lang';
+      b.dataset.v=v;
+      b.textContent=langLabels[v];
+      anchor.insertAdjacentElement('afterend',b);
+      anchor=b;
+    });
+  }
+
+  // Кнопки шрифтов: после «Play»
+  const playFont=document.querySelector('[data-k="font"][data-v="play"]');
+  if(playFont && !document.querySelector('[data-k="font"][data-v="ptsans"]')){
+    const b1=document.createElement('button');
+    b1.className='opt'; b1.type='button'; b1.dataset.k='font'; b1.dataset.v='ptsans'; b1.textContent='PT Sans';
+    const b2=document.createElement('button');
+    b2.className='opt'; b2.type='button'; b2.dataset.k='font'; b2.dataset.v='philosopher'; b2.textContent='Philosopher';
+    playFont.insertAdjacentElement('afterend',b2);
+    playFont.insertAdjacentElement('afterend',b1);
+  }
+  // Карта шрифтов (если в программе она есть)
+  try{
+    FONTS.ptsans='"PT Sans","Segoe UI",system-ui,sans-serif';
+    FONTS.philosopher='"Philosopher","Segoe UI",system-ui,sans-serif';
+    FAMILY.ptsans='PT Sans';
+    FAMILY.philosopher='Philosopher';
+  }catch(e){}
+
+  // Арабский читается справа налево
+  function paintDir(){
+    document.documentElement.dir=(LANG==='ar')?'rtl':'ltr';
+  }
+  document.addEventListener('click',()=>setTimeout(paintDir,0),true);
+  paintDir();
+})();
+</script>
+<!-- PATCH-1.9.21 END -->
+<!-- PATCH-1.9.22 START --><!-- PATCH-1.9.22 APPLIED -->
+<script>
+(function(){
+  // Смена языка: сразу перерисовываем вкладки и страницы, а не при следующем клике
+  const repaint=()=>{
+    if(typeof window.__paintEq==='function') window.__paintEq();
+    if(typeof window.__paintKeys==='function') window.__paintKeys();
+  };
+  new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+  // Кнопка «Вернуть настройки по умолчанию»: убираем контейнер с рамкой
+  const db=document.getElementById('defBtn');
+  if(db && db.parentElement && db.parentElement.classList.contains('pills')){
+    db.parentElement.classList.remove('pills');
+    db.parentElement.style.marginTop='6px';
+  }
+})();
+</script>
+<!-- PATCH-1.9.22 END -->
+<!-- PATCH-1.9.23 START --><!-- PATCH-1.9.23 APPLIED -->
+<script>
+(function(){
+  const APP_VER='0.0.0.6';
+  const TX={
+    ru:{h:'Обновления',check:'Проверить обновления',checking:'Проверяем…',latest:'У вас последняя версия',newer:'Доступна новая версия',failed:'Не удалось проверить обновления. Проверьте интернет.'},
+    en:{h:'Updates',check:'Check for updates',checking:'Checking…',latest:'You have the latest version',newer:'A new version is available',failed:'Could not check for updates. Check your internet connection.'},
+    es:{h:'Actualizaciones',check:'Buscar actualizaciones',checking:'Buscando…',latest:'Tiene la versión más reciente',newer:'Hay una nueva versión',failed:'No se pudo buscar actualizaciones. Revise su conexión.'},
+    de:{h:'Updates',check:'Nach Updates suchen',checking:'Wird geprüft…',latest:'Du hast die neueste Version',newer:'Eine neue Version ist verfügbar',failed:'Updates konnten nicht geprüft werden. Prüfe deine Verbindung.'},
+    fr:{h:'Mises à jour',check:'Rechercher des mises à jour',checking:'Vérification…',latest:'Vous avez la dernière version',newer:'Une nouvelle version est disponible',failed:'Impossible de vérifier les mises à jour. Vérifiez votre connexion.'},
+    it:{h:'Aggiornamenti',check:'Controlla aggiornamenti',checking:'Controllo…',latest:'Hai l’ultima versione',newer:'È disponibile una nuova versione',failed:'Impossibile controllare gli aggiornamenti. Controlla la connessione.'}
+  };
+  const T7=()=>TX[LANG]||TX.en;
+  let wantManual=false;
+
+  function cmpV(a,b){
+    const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number);
+    for(let i=0;i<Math.max(x.length,y.length);i++){
+      const d=(x[i]||0)-(y[i]||0);
+      if(d) return d;
+    }
+    return 0;
+  }
+  function toastU(msg){
+    let t=document.getElementById('updToastN');
+    if(!t){
+      t=document.createElement('div');
+      t.id='updToastN';
+      t.className='trk-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove('show'),2800);
+  }
+
+  function paint(){
+    const t=T7();
+    const h=document.getElementById('updH'); if(h) h.textContent=t.h;
+    const b=document.getElementById('updBtn'); if(b && !b.disabled) b.textContent=t.check;
+  }
+
+  // Блок в «О проекте»
+  function build(){
+    const about=document.getElementById('viewAbout');
+    if(!about || about.querySelector('#updBtn')) return;
+    const sec=document.createElement('div');
+    sec.id='updSec';
+    sec.className='about-card';
+    sec.style.cssText='margin-top:14px;max-width:780px;display:flex;align-items:center;justify-content:space-between;gap:16px';
+    sec.innerHTML='<div style="font-weight:700;font-size:15px;line-height:1.5"><div id="updH"></div><div id="updInfo" style="color:var(--muted);font-size:13px;margin-top:4px"></div></div><button class="pill" type="button" id="updBtn"></button>';
+    about.appendChild(sec);
+    document.getElementById('updBtn').addEventListener('click',()=>{
+      const b=document.getElementById('updBtn');
+      wantManual=true;
+      b.disabled=true;
+      b.textContent=T7().checking;
+      post({type:'checkUpdate'});
+    });
+    paint();
+  }
+
+  // Ответ программы: показываем результат ручной проверки
+  const ch=window.chrome&&window.chrome.webview;
+  if(ch){
+    ch.addEventListener('message',e=>{
+      const m=e.data;
+      if(!m || m.type!=='updateInfo') return;
+      const b=document.getElementById('updBtn');
+      if(b){ b.disabled=false; b.textContent=T7().check; }
+      if(!wantManual) return;
+      wantManual=false;
+      const t=T7();
+      if(!m.tag){ toastU(t.failed); return; }
+      const latest=String(m.tag).replace(/^v/i,'');
+      if(cmpV(latest,APP_VER)>0){
+        toastU(t.newer+': '+latest);
+        const info=document.getElementById('updInfo');
+        if(info){
+          info.textContent=t.newer+' '+latest+' — открыть страницу';
+          info.style.cursor='pointer';
+          info.onclick=()=>post({type:'openUrl',url:m.url||'https://github.com/SWIPER4IK/swifig/releases'});
+        }
+      } else {
+        toastU(t.latest+' ('+APP_VER+')');
+      }
+    });
+  }
+
+  // Убираем старый блок, если он остался в настройках
+  document.querySelectorAll('#updSec').forEach(n=>{ if(!n.closest('#viewAbout')) n.remove(); });
+
+  // Страница «О проекте» может перерисовываться: тогда блок добавляем снова
+  const about=document.getElementById('viewAbout');
+  if(about){
+    new MutationObserver(build).observe(about,{childList:true});
+  }
+  build();
+
+  // Смена языка
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+<!-- PATCH-1.9.23 END -->
+<!-- PATCH-1.9.25 START --><!-- PATCH-1.9.25 APPLIED -->
+<script>
+(function(){
+  const TX={
+    ru:{smH:'Плавная смена трека в «Сейчас играет»',on:'Вкл',off:'Выкл',spH:'Скорость плавной смены',wvH:'Скорость извилины',slow:'Медленно',normal:'Обычно',fast:'Быстро'},
+    en:{smH:'Smooth track change in “Now playing”',on:'On',off:'Off',spH:'Smooth change speed',wvH:'Wave speed',slow:'Slow',normal:'Normal',fast:'Fast'},
+    es:{smH:'Cambio suave de pista en «Reproduciendo ahora»',on:'Activado',off:'Desactivado',spH:'Velocidad del cambio suave',wvH:'Velocidad de la onda',slow:'Lento',normal:'Normal',fast:'Rápido'},
+    de:{smH:'Sanfter Titelwechsel in „Läuft gerade“',on:'An',off:'Aus',spH:'Geschwindigkeit des sanften Wechsels',wvH:'Wellengeschwindigkeit',slow:'Langsam',normal:'Normal',fast:'Schnell'},
+    fr:{smH:'Changement de piste fluide dans « En cours de lecture »',on:'Activé',off:'Désactivé',spH:'Vitesse du changement fluide',wvH:'Vitesse de l’onde',slow:'Lent',normal:'Normal',fast:'Rapide'},
+    it:{smH:'Cambio brano fluido in «In riproduzione»',on:'Attiva',off:'Disattiva',spH:'Velocità del cambio fluido',wvH:'Velocità dell’onda',slow:'Lento',normal:'Normale',fast:'Veloce'}
+  };
+  const T9=()=>TX[LANG]||TX.en;
+
+  // Значения по умолчанию
+  if(!ov.covAnim) ov.covAnim='off';
+  if(!ov.covSpeed) ov.covSpeed='normal';
+  if(!ov.waveSpeed) ov.waveSpeed='normal';
+  saveOv();
+
+  const WAVE_K={slow:0.5,normal:1,fast:2};
+  const COV_K={slow:1.7,normal:1,fast:0.6};
+  function applyWave(){ window.__waveSpeed=WAVE_K[ov.waveSpeed]||1; }
+  applyWave();
+
+  // Убираем прежний блок, если он уже создан
+  const old=document.getElementById('caSec'); if(old) old.remove();
+
+  function section(id,host){
+    const sec=document.createElement('div');
+    sec.className='set-sec';
+    sec.id=id;
+    return sec;
+  }
+  function build(){
+    if(document.getElementById('smSec')) return;
+    const view=document.getElementById('viewSet');
+    if(!view) return;
+    const plH=view.querySelector('h2[data-t="plTitle"]');
+    const host=plH?(plH.closest('.set-sec')||plH):null;
+    const sm=section('smSec'); sm.innerHTML='<h2 id="smH"></h2><div class="pills"><button class="opt" type="button" data-ca="on"></button><button class="opt" type="button" data-ca="off"></button></div>';
+    const sp=section('spSec'); sp.innerHTML='<h2 id="spH"></h2><div class="pills"><button class="opt" type="button" data-cs="slow"></button><button class="opt" type="button" data-cs="normal"></button><button class="opt" type="button" data-cs="fast"></button></div>';
+    const wv=section('wvSec'); wv.innerHTML='<h2 id="wvH"></h2><div class="pills"><button class="opt" type="button" data-wv="slow"></button><button class="opt" type="button" data-wv="normal"></button><button class="opt" type="button" data-wv="fast"></button></div>';
+    [sm,sp,wv].forEach(sec=>{ if(host) host.parentElement.insertBefore(sec,host); else view.appendChild(sec); });
+  }
+  function paint(){
+    const t=T9();
+    const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+    set('smH',t.smH); set('spH',t.spH); set('wvH',t.wvH);
+    document.querySelectorAll('[data-ca]').forEach(b=>{
+      const isOn=b.dataset.ca==='on';
+      b.textContent=isOn?t.on:t.off;
+      b.classList.toggle('on',(ov.covAnim==='on')===isOn);
+    });
+    document.querySelectorAll('[data-cs]').forEach(b=>{
+      b.textContent=t[b.dataset.cs];
+      b.classList.toggle('on',ov.covSpeed===b.dataset.cs);
+    });
+    document.querySelectorAll('[data-wv]').forEach(b=>{
+      b.textContent=t[b.dataset.wv];
+      b.classList.toggle('on',ov.waveSpeed===b.dataset.wv);
+    });
+  }
+  const view=document.getElementById('viewSet');
+  if(view){
+    view.addEventListener('click',e=>{
+      const a=e.target.closest('[data-ca]');
+      if(a){ ov.covAnim=a.dataset.ca; saveOv(); paint(); return; }
+      const c=e.target.closest('[data-cs]');
+      if(c){ ov.covSpeed=c.dataset.cs; saveOv(); paint(); return; }
+      const w=e.target.closest('[data-wv]');
+      if(w){ ov.waveSpeed=w.dataset.wv; saveOv(); applyWave(); paint(); }
+    });
+  }
+
+  // Плавная смена: обложка и текст уходят влево, новые приходят справа
+  function els(){
+    return ['npCover','npTitle','npArtist'].map(id=>document.getElementById(id)).filter(Boolean);
+  }
+  function animateChange(){
+    const list=els();
+    if(!list.length) return;
+    const k=COV_K[ov.covSpeed]||1;
+    list.forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+    const outs=list.map(el=>el.animate(
+      [{transform:'translateX(0)',opacity:1},{transform:'translateX(-80px)',opacity:0}],
+      {duration:Math.round(260*k),easing:'ease-in',fill:'forwards'}));
+    Promise.all(outs.map(a=>a.finished)).catch(()=>{}).then(()=>{
+      if(typeof paintNow==='function'){ try{ paintNow(); }catch(e){} }
+      list.forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+      list.forEach(el=>el.animate(
+        [{transform:'translateX(80px)',opacity:0},{transform:'translateX(0)',opacity:1}],
+        {duration:Math.round(380*k),easing:'ease-out'}));
+    });
+  }
+  audio.addEventListener('loadstart',()=>{
+    if(ov.covAnim!=='on') return;
+    if(typeof npOpen!=='undefined' && !npOpen) return;
+    animateChange();
+  });
+
+  build();
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+<!-- PATCH-1.9.25 END -->
+<!-- PATCH-1.9.33 START --><!-- PATCH-1.9.33 APPLIED -->
+<script>
+(function(){
+  const MENU={ru:'Добавить папку (пластинки)',en:'Add folder (releases)',es:'Añadir carpeta (lanzamientos)',de:'Ordner hinzufügen (Veröffentlichungen)',fr:'Ajouter un dossier (sorties)',it:'Aggiungi cartella (pubblicazioni)'};
+  const TABS={ru:['Альбомы','Папки','Плейлисты'],en:['Albums','Folders','Playlists'],es:['Álbumes','Carpetas','Listas'],de:['Alben','Ordner','Playlists'],fr:['Albums','Dossiers','Playlists'],it:['Album','Cartelle','Playlist']};
+  const TXT={
+    ru:{folderNote:'Трек переносится в пластинку, которая лежит в папке. Сами треки в папки не добавляются.',plNote:'Плейлистов пока нет. Создать плейлист можно в меню «+».',noFolders:'Папок пока нет',back:'Назад'},
+    en:{folderNote:'A track goes into a release inside a folder. Tracks are not added to folders themselves.',plNote:'No playlists yet. Create one from the “+” menu.',noFolders:'No folders yet',back:'Back'},
+    es:{folderNote:'Una pista va a un lanzamiento dentro de una carpeta. Las pistas no se añaden a las carpetas.',plNote:'Aún no hay listas. Puede crear una desde el menú «+».',noFolders:'Aún no hay carpetas',back:'Atrás'},
+    de:{folderNote:'Ein Titel kommt in eine Veröffentlichung innerhalb eines Ordners. Titel selbst kommen nicht in Ordner.',plNote:'Noch keine Playlists. Erstelle eine im Menü „+“.',noFolders:'Noch keine Ordner',back:'Zurück'},
+    fr:{folderNote:'Une piste va dans une sortie contenue dans un dossier. Les pistes ne vont pas directement dans les dossiers.',plNote:'Aucune playlist pour l’instant. Créez-en une depuis le menu « + ».',noFolders:'Aucun dossier pour l’instant',back:'Retour'},
+    it:{folderNote:'Un brano va in un’uscita dentro una cartella. I brani non vanno direttamente nelle cartelle.',plNote:'Nessuna playlist ancora. Creane una dal menu «+».',noFolders:'Nessuna cartella ancora',back:'Indietro'}
+  };
+  const L=(d)=>d[LANG]||d.en;
+  const TX=()=>TXT[LANG]||TXT.en;
+  const FONT='font-family:Segoe UI,system-ui,sans-serif;';
+
+  // Пункт меню «+»
+  function paintMenu(){
+    document.querySelectorAll('#fdMenu [data-m="folder"]').forEach(e=>{ e.textContent=L(MENU); });
+  }
+  paintMenu();
+  document.addEventListener('click',()=>setTimeout(paintMenu,0),true);
+  new MutationObserver(paintMenu).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+  // Отдельное окно переноса трека: свои стили, поэтому общие правила программы на него не влияют
+  let overlay=null, oldHandler=null, curTab='albums', curFolder=null;
+  const ROW='all:initial;display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;'+FONT+'color:var(--text);text-align:left;';
+  const TTL='all:initial;display:block;'+FONT+'font-weight:700;font-size:14px;line-height:1.35;color:var(--text);';
+  const SUB='all:initial;display:block;'+FONT+'font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:3px;';
+  function row(attr,title,sub){
+    return '<div '+attr+' style="'+ROW+'"><div style="'+TTL+'">'+esc(title)+'</div>'+(sub?'<div style="'+SUB+'">'+esc(sub)+'</div>':'')+'</div>';
+  }
+  function albumRow(a){ return row('data-key="'+esc(a.key)+'"',a.title,a.dartist||''); }
+  function folderRow(f){ return row('data-fold="'+esc(f.id)+'"',f.name,cnt((f.albums||[]).length,'album')); }
+  function note(text){ return '<div style="all:initial;display:block;padding:10px;'+FONT+'font-size:13px;color:var(--muted);">'+esc(text)+'</div>'; }
+
+  function render(){
+    if(!overlay) return;
+    const list=overlay.querySelector('[data-list]');
+    const t=TX();
+    overlay.querySelectorAll('[data-pt]').forEach(b=>{
+      b.style.background=(b.dataset.pt===curTab)?'var(--hover2)':'transparent';
+    });
+    overlay.querySelector('[data-note]').textContent=(curTab==='folders')?t.folderNote:'';
+    if(curTab==='albums'){
+      list.innerHTML=S.albums.length? S.albums.map(albumRow).join('') : note(T('pickEmpty'));
+    } else if(curTab==='folders'){
+      if(curFolder){
+        const f=(ov.folders||[]).find(x=>x.id===curFolder);
+        const albums=((f&&f.albums)||[]).map(k=>S.albums.find(a=>a.key===k)).filter(Boolean);
+        list.innerHTML=row('data-back="1"','← '+t.back,'')+albums.map(albumRow).join('');
+      } else {
+        const folders=ov.folders||[];
+        list.innerHTML=folders.length? folders.map(folderRow).join('') : note(t.noFolders);
+      }
+    } else {
+      window.__plRows(list);
+    }
+  }
+
+  function closeOverlay(silent){
+    if(overlay){ overlay.remove(); overlay=null; }
+    const box=document.querySelector('#pickOv .pick-box');
+    if(box) box.style.display='';
+    if(!silent){
+      const old=document.getElementById('pickOv');
+      if(old && old.classList.contains('open')){
+        const c=document.getElementById('pickCancel');
+        if(c) c.click();
+      }
+    }
+  }
+
+  function choose(key){
+    const h=oldHandler;
+    if(typeof h==='function'){
+      const d=document.createElement('div');
+      d.setAttribute('data-pk','album:'+key);
+      d.dataset.pk='album:'+key;
+      try{ h.call(document.getElementById('pickList'),{target:d,preventDefault(){},stopPropagation(){}}); }catch(e){}
+    }
+    closeOverlay(false);
+  }
+
+  function openOverlay(){
+    const box=document.querySelector('#pickOv .pick-box');
+    if(box) box.style.display='none';
+    const t=TX();
+    const names=TABS[LANG]||TABS.en;
+    overlay=document.createElement('div');
+    overlay.id='swMoveOv';
+    overlay.style.cssText='all:initial;position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);'+FONT;
+    const tabBtn=(k,label)=>'<button type="button" data-pt="'+k+'" style="all:initial;padding:8px 14px;border-radius:999px;cursor:pointer;'+FONT+'font-weight:700;font-size:13.5px;color:var(--text);">'+esc(label)+'</button>';
+    overlay.innerHTML=
+      '<div style="all:initial;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;width:min(460px,92vw);max-height:80vh;padding:20px;border-radius:18px;background:var(--panel2);color:var(--text);box-shadow:0 30px 70px rgba(0,0,0,.5);'+FONT+'">'+
+        '<div style="all:initial;display:block;'+FONT+'font-size:17px;font-weight:800;color:var(--text);">'+esc(T('pickTitle'))+'</div>'+
+        '<div style="all:initial;display:flex;gap:6px;flex-wrap:wrap;">'+tabBtn('albums',names[0])+tabBtn('folders',names[1])+tabBtn('playlists',names[2])+'</div>'+
+        '<div data-note style="all:initial;display:block;'+FONT+'font-size:12.5px;color:var(--muted);line-height:1.4;"></div>'+
+        '<div data-list style="all:initial;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:56vh;"></div>'+
+        '<div style="all:initial;display:flex;justify-content:flex-end;"><button type="button" data-cancel style="all:initial;padding:10px 18px;border-radius:999px;background:var(--hover2);color:var(--text);'+FONT+'font-weight:700;font-size:14px;cursor:pointer;">'+esc(T('pickCancel'))+'</button></div>'+
+      '</div>';
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener('click',e=>{
+      if(e.target===overlay){ closeOverlay(false); return; }
+      if(e.target.closest('[data-cancel]')){ closeOverlay(false); return; }
+      const pt=e.target.closest('[data-pt]');
+      if(pt){ curTab=pt.dataset.pt; curFolder=null; render(); return; }
+      const fo=e.target.closest('[data-fold]');
+      if(fo){ curFolder=fo.dataset.fold; render(); return; }
+      if(e.target.closest('[data-back]')){ curFolder=null; render(); return; }
+      const pl=e.target.closest('[data-pl]');
+      if(pl){ window.__addToPl(pl.dataset.pl); return; }
+      const ky=e.target.closest('[data-key]');
+      if(ky){ choose(ky.dataset.key); }
+    });
+    curTab='albums'; curFolder=null;
+    render();
+  }
+
+  const old=document.getElementById('pickOv');
+  if(old){
+    new MutationObserver(()=>{
+      if(!old.classList.contains('open')){ closeOverlay(true); return; }
+      const title=document.getElementById('pickTitle');
+      if(title && title.textContent===T('pickTitle')){
+        if(!overlay){
+          const list=document.getElementById('pickList');
+          oldHandler=list?list.onclick:null;
+          openOverlay();
+        }
+      } else {
+        closeOverlay(true);
+      }
+    }).observe(old,{attributes:true,attributeFilter:['class']});
+  }
+})();
+</script>
+<!-- PATCH-1.9.33 END -->
+<!-- PATCH-1.9.39 START --><!-- PATCH-1.9.39 APPLIED -->
+<style>.trow.now{display:grid;gap:0}</style>
+<script>
+(function(){
+  const TR={
+    ru:{newMenu:'Создать плейлист',newQ:'Название плейлиста',created:'Плейлист создан',added:'Добавлено в плейлист',tracks:'треков',empty:'Плейлистов пока нет',chk:'Убрать с прошлого релиза',cover:'Сменить обложку',rename:'Переименовать',del:'Удалить плейлист',delQ:'Удалить плейлист? Треки вернутся в свои пластинки.',close:'Закрыть',noTracks:'В плейлисте пока нет треков',remove:'Убрать',renameQ:'Новое название',create:'Создать',save:'Сохранить',cancel:'Отмена',delete:'Удалить'},
+    en:{newMenu:'Create playlist',newQ:'Playlist name',created:'Playlist created',added:'Added to playlist',tracks:'tracks',empty:'No playlists yet',chk:'Remove from previous release',cover:'Change cover',rename:'Rename',del:'Delete playlist',delQ:'Delete playlist? Its tracks return to their releases.',close:'Close',noTracks:'No tracks in this playlist yet',remove:'Remove',renameQ:'New name',create:'Create',save:'Save',cancel:'Cancel',delete:'Delete'},
+    es:{newMenu:'Crear lista',newQ:'Nombre de la lista',created:'Lista creada',added:'Añadido a la lista',tracks:'pistas',empty:'Aún no hay listas',chk:'Quitar del lanzamiento anterior',cover:'Cambiar portada',rename:'Renombrar',del:'Eliminar lista',delQ:'¿Eliminar la lista? Sus pistas volverán a sus lanzamientos.',close:'Cerrar',noTracks:'La lista aún no tiene pistas',remove:'Quitar',renameQ:'Nuevo nombre',create:'Crear',save:'Guardar',cancel:'Cancelar',delete:'Eliminar'},
+    de:{newMenu:'Playlist erstellen',newQ:'Name der Playlist',created:'Playlist erstellt',added:'Zur Playlist hinzugefügt',tracks:'Titel',empty:'Noch keine Playlists',chk:'Aus dem vorherigen Release entfernen',cover:'Cover ändern',rename:'Umbenennen',del:'Playlist löschen',delQ:'Playlist löschen? Ihre Titel kehren zu ihren Releases zurück.',close:'Schließen',noTracks:'Diese Playlist hat noch keine Titel',remove:'Entfernen',renameQ:'Neuer Name',create:'Erstellen',save:'Speichern',cancel:'Abbrechen',delete:'Löschen'},
+    fr:{newMenu:'Créer une playlist',newQ:'Nom de la playlist',created:'Playlist créée',added:'Ajouté à la playlist',tracks:'pistes',empty:'Aucune playlist pour l’instant',chk:'Retirer de la sortie précédente',cover:'Changer la pochette',rename:'Renommer',del:'Supprimer la playlist',delQ:'Supprimer la playlist ? Ses pistes reviendront à leurs sorties.',close:'Fermer',noTracks:'Aucune piste dans cette playlist pour l’instant',remove:'Retirer',renameQ:'Nouveau nom',create:'Créer',save:'Enregistrer',cancel:'Annuler',delete:'Supprimer'},
+    it:{newMenu:'Crea playlist',newQ:'Nome della playlist',created:'Playlist creata',added:'Aggiunto alla playlist',tracks:'brani',empty:'Nessuna playlist ancora',chk:'Rimuovi dalla pubblicazione precedente',cover:'Cambia copertina',rename:'Rinomina',del:'Elimina playlist',delQ:'Eliminare la playlist? I suoi brani torneranno alle loro pubblicazioni.',close:'Chiudi',noTracks:'Nessun brano in questa playlist ancora',remove:'Rimuovi',renameQ:'Nuovo nome',create:'Crea',save:'Salva',cancel:'Annulla',delete:'Elimina'}
+  };
+  const EX={
+    ru:{kicker:'Плейлист',playAll:'Слушать'},en:{kicker:'Playlist',playAll:'Play'},es:{kicker:'Lista',playAll:'Reproducir'},
+    de:{kicker:'Playlist',playAll:'Abspielen'},fr:{kicker:'Playlist',playAll:'Lecture'},it:{kicker:'Playlist',playAll:'Riproduci'}
+  };
+  const T11=()=>Object.assign({},TR[LANG]||TR.en,EX[LANG]||EX.en);
+  const FONT='font-family:var(--font);';
+
+  if(!Array.isArray(ov.playlists)) ov.playlists=[];
+  if(!ov.plRemoved) ov.plRemoved={};
+  window.__plCheck=true;
+
+  const byId=id=>ov.playlists.find(x=>x.id===id);
+  const trackOf=path=>S.tracks.find(t=>t.path===path)||null;
+  const tracksOf=p=>p.tracks.map(trackOf).filter(Boolean);
+  const otherPl=(path,id)=>ov.playlists.some(p=>p.id!==id && p.tracks.includes(path));
+  const albumKeyOf=t=>(t.album+'|'+(t.artist||'')).toLowerCase();
+  const coverOf=t=>(ov.albums[albumKeyOf(t)]||{}).cover||t.cover||null;
+  const artOf=t=>bgOf(coverOf(t),albumKeyOf(t));
+  const titleOf=t=>ov.tracks[t.path]||t.title;
+
+  function ask(o){
+    return new Promise(res=>{
+      const t=T11();
+      const ov2=document.createElement('div');
+      ov2.className='fd-ov';
+      ov2.style.zIndex='900';
+      ov2.innerHTML='<div class="fd-box" style="'+FONT+'"><h3></h3>'+
+        (o.input?'<input type="text" data-in style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--panel);color:var(--text);'+FONT+'font-size:14px;outline:none;">':'')+
+        '<div class="fd-row" style="justify-content:flex-end;gap:10px"><button class="pill ghost" type="button" data-no></button><button class="pill" type="button" data-yes></button></div></div>';
+      ov2.querySelector('h3').textContent=o.title;
+      ov2.querySelector('[data-yes]').textContent=o.okText||t.create;
+      ov2.querySelector('[data-no]').textContent=t.cancel;
+      document.body.appendChild(ov2);
+      const inp=ov2.querySelector('[data-in]');
+      if(inp){ inp.value=o.value||''; setTimeout(()=>{ inp.focus(); inp.select(); },30); }
+      requestAnimationFrame(()=>ov2.classList.add('open'));
+      let done=false;
+      const finish=v=>{ if(done) return; done=true; ov2.classList.remove('open'); setTimeout(()=>ov2.remove(),260); res(v); };
+      ov2.addEventListener('click',e=>{
+        if(e.target===ov2 || e.target.closest('[data-no]')) finish(null);
+        else if(e.target.closest('[data-yes]')) finish(inp? inp.value : true);
+      });
+      if(inp) inp.addEventListener('keydown',e=>{
+        if(e.key==='Enter') finish(inp.value);
+        if(e.key==='Escape') finish(null);
+      });
+    });
+  }
+
+  // Мозаика из первых девяти разных обложек, как у папки
+  function mosaicOf(p){
+    const seen=new Set(), list=[];
+    tracksOf(p).forEach(t=>{ const k=coverOf(t)||albumKeyOf(t); if(!seen.has(k) && list.length<9){ seen.add(k); list.push(t); } });
+    if(!list.length) return '<div class="fd-mosaic" style="grid-template-columns:1fr;grid-template-rows:1fr"><div class="fd-cell" style="background-image:'+fallback(p.id)+'"></div></div>';
+    const n=list.length, cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
+    let cells='';
+    for(let i=0;i<cols*rows;i++){
+      cells+=list[i]?'<div class="fd-cell" style="background-image:'+artOf(list[i])+'"></div>':'<div class="fd-cell fd-empty"></div>';
+    }
+    return '<div class="fd-mosaic" style="grid-template-columns:repeat('+cols+',1fr);grid-template-rows:repeat('+rows+',1fr)">'+cells+'</div>';
+  }
+  const innerArt=p=>p.cover?'<div class="fd-cover" style="background-image:url(\''+p.cover+'\')"></div>':mosaicOf(p);
+
+  window.__plItems=q=>ov.playlists
+    .filter(p=>!q||p.name.toLowerCase().includes(q))
+    .map(p=>({kind:'playlist',id:p.id,name:p.name,addedAt:parseInt(p.id.slice(1),36)||0,tracks:p.tracks}));
+  window.__plCard=id=>{
+    const p=byId(id);
+    if(!p) return '';
+    return '<div class="album fd-card" data-plid="'+esc(p.id)+'"><div class="art fd-art">'+innerArt(p)+'</div><div class="meta"><div class="t">'+esc(p.name)+'</div><div class="a">'+tracksOf(p).length+' '+esc(T11().tracks)+'</div></div></div>';
+  };
+
+  // Страница плейлиста: обычный вид внутри содержимого, как страница папки
+  const content=document.getElementById('content');
+  const view=document.createElement('div');
+  view.className='view';
+  view.id='viewPl';
+  view.hidden=true;
+  view.innerHTML=
+    '<div class="hero"><div class="bigcover fd-big" id="plBig" style="position:relative;overflow:hidden"></div>'+
+      '<div class="hero-info"><div class="kicker" id="plKick"></div>'+
+        '<h2 class="edit" id="plTitle" contenteditable="true" spellcheck="false"></h2>'+
+        '<div class="by" id="plSub"></div>'+
+        '<div class="fd-row" style="justify-content:flex-start;flex-wrap:wrap;gap:10px"><button class="pill" type="button" id="plPlay"></button><button class="pill ghost" type="button" id="plDel"></button></div>'+
+      '</div></div><div class="hr"></div><div id="plList"></div>';
+  content.appendChild(view);
+  let curId=null;
+
+  function paintPage(){
+    const p=byId(curId);
+    if(!p || view.hidden) return;
+    const t=T11(), list=tracksOf(p);
+    const big=$('#plBig');
+    big.style.backgroundImage=p.cover?"url('"+p.cover+"')":'none';
+    big.innerHTML=p.cover?'':mosaicOf(p);
+    $('#plKick').textContent=t.kicker;
+    if(document.activeElement!==$('#plTitle')) $('#plTitle').textContent=p.name;
+    $('#plSub').textContent=list.length+' '+t.tracks;
+    $('#plPlay').textContent=t.playAll;
+    $('#plDel').textContent=t.del;
+    $('#plList').innerHTML=list.length? list.map((tr,i)=>{
+      const on=S.playKey==='pl:'+p.id && S.curPath===tr.path;
+      return '<div class="trow'+(on?' now':'')+'" data-i="'+i+'" style="grid-template-columns:34px 44px minmax(0,1fr) 64px 34px;gap:14px">'+
+        '<span class="n">'+(on?'♪':i+1)+'</span>'+
+        '<span style="width:44px;height:44px;border-radius:8px;background-size:cover;background-position:center;background-image:'+artOf(tr)+'"></span>'+
+        '<span class="title">'+esc(titleOf(tr))+'<span style="display:block;font-size:12.5px;color:var(--muted);font-weight:500">'+esc(tr.artist||'')+'</span></span>'+
+        '<span class="d">'+(tr.duration?fmt(tr.duration):'')+'</span>'+
+        '<span class="more" data-rm="'+i+'" title="'+esc(t.remove)+'">✕</span></div>';
+    }).join('') : '<div style="padding:16px 4px;color:var(--muted)">'+esc(t.noTracks)+'</div>';
+  }
+
+  function openPage(id){
+    if(!byId(id)) return;
+    curId=id;
+    S.view='playlist';
+    [...content.children].forEach(el=>{ if(el!==view && el.classList.contains('view')) el.hidden=true; });
+    view.hidden=false;
+    enter(view);
+    $('#back').hidden=false;
+    $('#seg').hidden=true;
+    const ib=$('#infoBtn'); if(ib) ib.hidden=true;
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.id==='navLib'));
+    content.scrollTop=0;
+    paintPage();
+  }
+  // Открыли любой другой раздел — страница плейлиста скрывается
+  const hideWhenOthersShow=new MutationObserver(()=>{
+    if(view.hidden) return;
+    const other=[...content.children].some(el=>el!==view && el.classList.contains('view') && !el.hidden);
+    if(other) view.hidden=true;
+  });
+  [...content.children].forEach(el=>{ if(el!==view && el.classList.contains('view')) hideWhenOthersShow.observe(el,{attributes:true,attributeFilter:['hidden']}); });
+
+  function save(){ saveOv(); buildAll(); refresh(); if(S.view==='lib') renderLib(); paintPage(); }
+
+  function startPl(p,i){
+    const list=tracksOf(p);
+    if(!list[i]) return;
+    list.forEach(t=>{ t.shown=titleOf(t); });
+    const al={key:'pl:'+p.id,title:p.name,album:p.name,artist:'',tracks:list,color:'#5a4bd1',coverColor:null};
+    const cur=()=>al.tracks[S.idx]||al.tracks[0];
+    Object.defineProperty(al,'cover',{get(){ const t=cur(); return (t&&coverOf(t))||p.cover||null; }});
+    Object.defineProperty(al,'dartist',{get(){ const t=cur(); return (t&&t.artist)||''; }});
+    S.plAlbum=al;
+    playTrack(al,i);
+    paintPage();
+  }
+
+  $('#plPlay').onclick=()=>{ const p=byId(curId); if(p) startPl(p,0); };
+  $('#plDel').onclick=async()=>{
+    const p=byId(curId); if(!p) return;
+    const t=T11();
+    if(!await ask({title:t.delQ,okText:t.delete})) return;
+    p.tracks.forEach(path=>{ if(!otherPl(path,p.id)) delete ov.plRemoved[path]; });
+    ov.playlists=ov.playlists.filter(x=>x.id!==p.id);
+    saveOv(); buildAll(); setView('lib'); renderLib();
+  };
+  $('#plList').addEventListener('click',e=>{
+    const p=byId(curId); if(!p) return;
+    const list=tracksOf(p);
+    const rm=e.target.closest('[data-rm]');
+    if(rm){
+      const tr=list[+rm.dataset.rm]; if(!tr) return;
+      p.tracks=p.tracks.filter(x=>x!==tr.path);
+      if(!otherPl(tr.path,p.id)) delete ov.plRemoved[tr.path];
+      save(); return;
+    }
+    const row=e.target.closest('.trow');
+    if(row) startPl(p,+row.dataset.i);
+  });
+  // Переименование прямо в названии, как у пластинок
+  $('#plTitle').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
+  $('#plTitle').addEventListener('blur',()=>{
+    const p=byId(curId); if(!p) return;
+    const v=$('#plTitle').textContent.trim().slice(0,40);
+    if(v && v!==p.name){ p.name=v; saveOv(); }
+    $('#plTitle').textContent=p.name;
+  });
+
+  // 3D-просмотр обложки: тот же, что у альбомов и папок, смена обложки там же
+  const _paintCover=paintCover;
+  paintCover=function(){
+    if(typeof covKey==='string' && covKey.startsWith('pl:')){
+      const p=byId(covKey.slice(3)); if(!p) return;
+      if(p.cover){ covCard.innerHTML=''; covCard.style.backgroundImage="url('"+p.cover+"')"; }
+      else { covCard.style.backgroundImage='none'; covCard.innerHTML=mosaicOf(p); }
+      return;
+    }
+    _paintCover();
+  };
+  $('#plBig').onclick=()=>{
+    if(!byId(curId)) return;
+    covKey='pl:'+curId;
+    paintCover();
+    covCard.classList.remove('tilting');
+    covCard.style.transform=COV_IDLE;
+    covOv.classList.add('open');
+  };
+  chrome.webview.addEventListener('message',e=>{
+    const m=e.data;
+    if(!m || m.type!=='cover' || typeof m.key!=='string' || !m.key.startsWith('pl:')) return;
+    const p=byId(m.key.slice(3)); if(!p) return;
+    p.cover=m.url;
+    save();
+    if(covOv.classList.contains('open') && covKey===m.key) paintCover();
+    updateNow();
+  });
+
+  // Клик по плитке открывает страницу
+  const grid=document.getElementById('grid');
+  grid.addEventListener('click',e=>{
+    const c=e.target.closest('[data-plid]');
+    if(c){ e.stopImmediatePropagation(); openPage(c.dataset.plid); }
+  },true);
+  grid.addEventListener('contextmenu',e=>{
+    if(e.target.closest('[data-plid]')){ e.preventDefault(); e.stopImmediatePropagation(); }
+  },true);
+  audio.addEventListener('loadstart',()=>setTimeout(paintPage,0));
+  new MutationObserver(()=>{ paintPage(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+  // Окно переноса трека: вкладка «Плейлисты»
+  window.__plRows=function(list){
+    const t=T11();
+    const chk='<label style="display:flex;align-items:center;gap:8px;'+FONT+'font-size:13px;color:var(--text);cursor:pointer;padding:4px 2px 8px"><input type="checkbox" data-plchk '+(window.__plCheck!==false?'checked':'')+' style="width:16px;height:16px;accent-color:var(--accent)"> '+esc(t.chk)+'</label>';
+    const rows=ov.playlists.length? ov.playlists.map(p=>
+      '<div data-pl="'+esc(p.id)+'" style="all:initial;display:block;padding:10px 12px;border-radius:10px;cursor:pointer;'+FONT+'"><div style="all:initial;display:block;'+FONT+'font-weight:600;font-size:14px;color:var(--text)">'+esc(p.name)+'</div><div style="all:initial;display:block;'+FONT+'font-size:12.5px;color:var(--muted)">'+p.tracks.length+' '+esc(t.tracks)+'</div></div>').join('')
+      : '<div style="padding:10px;'+FONT+'font-size:13px;color:var(--muted)">'+esc(t.empty)+'</div>';
+    list.innerHTML=chk+rows;
+  };
+  document.addEventListener('change',e=>{
+    if(e.target && e.target.matches && e.target.matches('[data-plchk]')) window.__plCheck=e.target.checked;
+  });
+  window.__addToPl=function(id){
+    const path=window.__movePath, p=byId(id);
+    if(!path || !p) return;
+    if(!p.tracks.includes(path)) p.tracks.push(path);
+    if(window.__plCheck!==false) ov.plRemoved[path]=true;
+    save();
+    const m=document.getElementById('swMoveOv'); if(m) m.remove();
+    const box=document.querySelector('#pickOv .pick-box'); if(box) box.style.display='';
+    const oldPick=document.getElementById('pickOv');
+    if(oldPick && oldPick.classList.contains('open')){ const c=document.getElementById('pickCancel'); if(c) c.click(); }
+    if(typeof toast==='function') toast(T11().added);
+  };
+
+  // Пункт «Создать плейлист» в меню «+»
+  const menu=document.getElementById('fdMenu');
+  if(menu && !menu.querySelector('[data-m="playlist"]')){
+    const b=document.createElement('button');
+    b.dataset.m='playlist';
+    b.textContent=T11().newMenu;
+    b.addEventListener('click',async e=>{
+      e.stopPropagation();
+      menu.classList.remove('open');
+      const name=await ask({title:T11().newQ,input:true,value:'',okText:T11().create});
+      if(!name || !name.trim()) return;
+      const p={id:'p'+Date.now().toString(36),name:name.trim().slice(0,40),tracks:[],cover:null};
+      ov.playlists.push(p);
+      if(ov.customOrder) ov.customOrder.lib=[p.id,...(ov.customOrder.lib||[])];
+      save();
+      if(typeof toast==='function') toast(T11().created);
+    });
+    menu.appendChild(b);
+  }
+  new MutationObserver(()=>{
+    const b=document.querySelector('#fdMenu [data-m="playlist"]');
+    if(b) b.textContent=T11().newMenu;
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+  renderLib();
+})();
+</script>
+<!-- PATCH-1.9.39 END -->
+<!-- PATCH-1.9.40 START --><!-- PATCH-1.9.40 APPLIED --><!-- RELEASE 0.0.0.6 -->
+<style>
+/* 3D-просмотр: обложка крупная и по центру, кнопки у нижнего края */
+.cov-overlay .cov-stage{position:absolute;inset:0;justify-content:center;gap:0;padding:28px 16px 108px;box-sizing:border-box;pointer-events:none}
+.cov-overlay #covCard{flex:none;width:min(68.5vh,80vw);height:min(68.5vh,80vw)}
+.cov-overlay .cov-actions{position:absolute;left:16px;right:16px;bottom:30px}
+.cov-overlay.open #covCard,.cov-overlay.open .cov-actions .pill{pointer-events:auto}
+/* мозаика папки и плейлиста обрезается по тем же углам, что и обычная обложка */
+#covCard .fd-mosaic{border-radius:inherit;overflow:hidden}
+/* «Сейчас играет»: по центру по высоте */
+#nowPage:not(.np-edit):not(.np-mini) .np-body{justify-content:safe center}
+#nowPage:not(.np-edit):not(.np-mini) .np-cover{width:max(160px,min(46vh,540px,calc(100vh - 450px)));height:max(160px,min(46vh,540px,calc(100vh - 450px)))}
+</style>
+<!-- PATCH-1.9.40 END -->
 </body>
 </html>
-
-
 
 
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -13,11 +13,12 @@ html[data-theme=light]{--text:#111116;--soft:#40404b;--muted:#7a7a86;--c2:#f3f3f
 html[data-theme=black]{--c2:#000}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:transparent;overflow:hidden;user-select:none;font:13px/1.35 var(--font);color:var(--text)}
-body{background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 85%);border-radius:8px;overflow:hidden}
 button{background:none;border:0;color:inherit;cursor:pointer;font:inherit}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.shell{height:100%;width:100%;display:flex;flex-direction:column;gap:8px;padding:10px 10px 12px}
-.card{position:relative;flex:1 1 0;min-height:0;width:100%;border-radius:12px;overflow:hidden;background-color:var(--c1);background-size:cover;background-position:center;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.shell{height:100%;width:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:10px 10px 12px;background:var(--c1)}
+.card{position:relative;flex:1 1 0;min-height:0;width:100%;border-radius:12px;overflow:hidden;background:var(--c1);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#coverImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:none;z-index:0}
+#coverImg.on{display:block}
 .topbtns{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:4px}
 .ib{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.45)}
 .ib:hover{background:rgba(0,0,0,.7)}
@@ -45,6 +46,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;heigh
 <body>
 <div class="shell">
   <div class="card" id="cover">
+    <img id="coverImg" alt="">
     <div class="topbtns">
       <button class="ib" id="btnExpand" type="button"></button>
       <button class="ib" id="btnHide" type="button"></button>
@@ -94,11 +96,19 @@ const TT=lang==='ru'
 
 function fmt(s){ if(!isFinite(s)||s<0) return '0:00'; return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
 let dragging=false;
+$('coverImg').addEventListener('error',()=>$('coverImg').classList.remove('on'));
 
 function paint(m){
   $('title').textContent=m.title||'SWIFIG';
   $('artist').textContent=m.artist||'';
-  $('cover').style.backgroundImage=m.cover?`url('${m.cover}')`:'none';
+  const img=$('coverImg');
+  if(m.cover){
+    if(img.getAttribute('src')!==m.cover) img.src=m.cover;
+    img.classList.add('on');
+  } else {
+    img.classList.remove('on');
+    img.removeAttribute('src');
+  }
   if(m.color) document.documentElement.style.setProperty('--c1',m.color);
   $('play').innerHTML=svg(m.paused?'play':'pause',true);
   $('rep').classList.toggle('on',!!m.rep);
