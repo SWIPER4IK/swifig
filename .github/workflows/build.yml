@@ -1,0 +1,48 @@
+name: Build SWIFIG
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build full and lite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.0.0.0" }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          foreach ($b in @(@("true", ""), @("false", "-lite"))) {
+            $dir = "publish$($b[1])"
+            dotnet publish SWIFIG.csproj -c Release -r win-x64 --self-contained $b[0] -o $dir -p:Version=$v -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
+            if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+            Copy-Item "$dir/SWIFIG.exe" "out/SWIFIG-$v$($b[1]).exe"
+          }
+          Get-ChildItem out | ForEach-Object { "$((Get-FileHash $_.FullName).Hash)  $($_.Name)" } | Tee-Object out/SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SWIFIG
+          path: out/*
+
+      - name: Attach to release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $env:GITHUB_REF_NAME --draft --title "SWIFIG $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "" }
+          gh release upload $env:GITHUB_REF_NAME (Get-ChildItem out).FullName --clobber
