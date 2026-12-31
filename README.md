@@ -111,3 +111,11 @@ Found something strange? Open an issue and describe what happened. Screenshots h
 ## License
 
 MIT. See the `LICENSE` file.
+
+## Code signing policy
+
+Releases are not code-signed yet. An application to SignPath Foundation is planned.
+
+- Author, reviewer and approver: [SWIPER4IK](https://github.com/SWIPER4IK)
+- Builds are made from this repository with GitHub Actions.
+- Privacy: SWIFIG does not collect or send personal data. It only contacts GitHub to check for updates.
